@@ -659,8 +659,8 @@ object-position: top center;
 
 /* ===== v3.7: sprite em imagem (pixel art animado por folha de frames) ===== */
 .sprite-wrap .sprite-img { width: 44px; margin: 0 auto; filter: drop-shadow(0 6px 4px rgba(0,0,0,0.35)); }
-.sprite-sheet { width: 100%; aspect-ratio: 125 / 288; overflow: hidden; }
-.sheet-img { width: 400%; max-width: none; height: 100%; display: block; image-rendering: pixelated; animation: sheetplay 0.88s linear infinite; }
+.sprite-sheet { width: 100%; aspect-ratio: 129 / 288; overflow: hidden; }
+.sheet-img { width: 400%; max-width: none; height: 100%; display: block; image-rendering: pixelated; animation: sheetplay 1.32s linear infinite; }
 @keyframes sheetplay {
     0%, 24.9% { transform: translateX(0); }
     25%, 49.9% { transform: translateX(-25%); }
@@ -670,7 +670,7 @@ object-position: top center;
 .sprite-img.ssj .sheet-img { filter: sepia(1) saturate(3.2) hue-rotate(2deg) brightness(1.12); }
 .sprite-img.ferido .sheet-img { filter: brightness(0.9); }
 .sprite-flip .sprite-img { transform: scaleX(-1); }
-.visual-idle .sprite-img { animation: flutuar 2.2s ease-in-out infinite; }
+/* v3.8: sem flutuar no sprite em imagem — a folha de idle ja anima */
 .visual-cambaleando .sprite-img { animation: cambalear 0.9s ease-in-out infinite; opacity: 0.92; }
 .visual-atordoado .sprite-img { animation: atordoar 0.5s linear infinite; }
 .visual-carregando .sprite-img { animation: auraKi 0.45s ease-in-out infinite; }
