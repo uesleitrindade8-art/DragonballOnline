@@ -26,7 +26,15 @@ function cabeloSVG(id, cor) {
     return "";
 }
 
+// v3.7: personagens com sprite em imagem (pixel art) entram aqui.
+// Os demais continuam no SVG ate ganharem o deles.
+const SPRITES_IMAGEM = { goku: "goku-idle" };
+
 export function spriteHTML(id, { transformado = false, ferido = false } = {}) {
+    if (SPRITES_IMAGEM[id]) {
+        const extras = `${transformado ? " ssj" : ""}${ferido ? " ferido" : ""}`;
+        return `<div class="sprite-img${extras}"><div class="sprite-sheet"><img class="sheet-img ${SPRITES_IMAGEM[id]}" src="img/sprite-goku-idle.png" alt=""></div></div>`;
+    }
     const p = PALETAS[id] || PALETAS.goku;
     const cabelo = transformado && (id === "goku" || id === "vegeta") ? "#ffd83d" : p.cabelo;
     const olho = ferido ? "M46 44 l8 3 M74 44 l-8 3" : "";

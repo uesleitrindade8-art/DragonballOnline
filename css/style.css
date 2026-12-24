@@ -656,3 +656,27 @@ object-position: top center;
 /* ===== v3.5: icones ilustrados nos botoes ===== */
 .btn-icone { padding: 0; overflow: hidden; background: #000; }
 .btn-icone .icone-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ===== v3.7: sprite em imagem (pixel art animado por folha de frames) ===== */
+.sprite-wrap .sprite-img { width: 44px; margin: 0 auto; filter: drop-shadow(0 6px 4px rgba(0,0,0,0.35)); }
+.sprite-sheet { width: 100%; aspect-ratio: 125 / 288; overflow: hidden; }
+.sheet-img { width: 400%; max-width: none; height: 100%; display: block; image-rendering: pixelated; animation: sheetplay 0.88s linear infinite; }
+@keyframes sheetplay {
+    0%, 24.9% { transform: translateX(0); }
+    25%, 49.9% { transform: translateX(-25%); }
+    50%, 74.9% { transform: translateX(-50%); }
+    75%, 100% { transform: translateX(-75%); }
+}
+.sprite-img.ssj .sheet-img { filter: sepia(1) saturate(3.2) hue-rotate(2deg) brightness(1.12); }
+.sprite-img.ferido .sheet-img { filter: brightness(0.9); }
+.sprite-flip .sprite-img { transform: scaleX(-1); }
+.visual-idle .sprite-img { animation: flutuar 2.2s ease-in-out infinite; }
+.visual-cambaleando .sprite-img { animation: cambalear 0.9s ease-in-out infinite; opacity: 0.92; }
+.visual-atordoado .sprite-img { animation: atordoar 0.5s linear infinite; }
+.visual-carregando .sprite-img { animation: auraKi 0.45s ease-in-out infinite; }
+.visual-ssj .sprite-img { animation: auraKi 0.6s ease-in-out infinite; }
+.visual-ofensiva .sprite-img { transform: rotate(3deg); }
+.sprite-flip.visual-ofensiva .sprite-img { transform: scaleX(-1) rotate(3deg); }
+.visual-lancado .sprite-img { filter: blur(0.6px) drop-shadow(0 10px 6px rgba(0,0,0,0.4)); }
+.visual-perseguindo .sprite-img { filter: drop-shadow(0 8px 5px rgba(0,0,0,0.4)); }
+@media (max-width: 600px) { .sprite-wrap .sprite-img { width: 38px; } }
