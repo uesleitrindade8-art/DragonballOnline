@@ -698,6 +698,10 @@ function verificarTransformacao() {
 }
 
 function atualizarStatusUI() {
+    // v3.19: carga dupla = intensidade — a moldura (players + ambiente)
+    // treme enquanto os dois estao carregando juntos.
+    const moldura = document.querySelector('.palco-moldura');
+    if (moldura) moldura.classList.toggle('carga-dupla', poseCargaJog && poseCargaOpon);
     let stunJogador = estado.meuStun > 0 ? ` 💫${estado.meuStun}` : '';
     let stunBot = estado.oponStun > 0 ? ` 💫${estado.oponStun}` : '';
 
@@ -754,7 +758,7 @@ function atualizarStatusUI() {
     if (palcoJog) {
         const posJ = posicaoPalco(estado.meuEstado);
         palcoJog.style.transform = `translate(0px, ${posJ.y}px) rotate(${posJ.r}deg)`;
-        palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50, atingido: poseImpactoJog && !poseCargaJog, carregando: poseCargaJog, dissipando: dissipandoJog && !poseCargaJog })}</div>`;
+        palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50, atingido: poseImpactoJog && !poseCargaJog, carregando: poseCargaJog, dissipando: dissipandoJog && !poseCargaJog, cargaDupla: poseCargaJog && poseCargaOpon })}</div>`;
     }
     document.getElementById('info-jogador').innerHTML = `
         <div class="avatar-wrapper"><img id="avatar-jog" class="avatar-lutador" src="${meuPersonagem.imgNormal}" alt="${meuPersonagem.nome}"></div>
@@ -768,7 +772,7 @@ function atualizarStatusUI() {
     if (palcoOp) {
         const posO = posicaoPalco(estado.oponenteEstado);
         palcoOp.style.transform = `translate(0px, ${posO.y}px) rotate(${-posO.r}deg)`;
-        palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50, atingido: poseImpactoOpon && !poseCargaOpon, carregando: poseCargaOpon, dissipando: dissipandoOpon && !poseCargaOpon })}</div>`;
+        palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50, atingido: poseImpactoOpon && !poseCargaOpon, carregando: poseCargaOpon, dissipando: dissipandoOpon && !poseCargaOpon, cargaDupla: poseCargaJog && poseCargaOpon })}</div>`;
     }
     // v3.17: posicionamento horizontal pelo PAR de estados (a cena tem
     // que mostrar o que a narracao diz: aproximou = colou; distancia =

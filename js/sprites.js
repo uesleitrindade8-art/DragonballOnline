@@ -38,7 +38,19 @@ const SPRITES_HIT = { goku: 171, vegeta: 180, piccolo: 240, gohan: 165, trunks: 
 const SPRITES_CARGA = { goku: 196, vegeta: 182, piccolo: 371, gohan: 177, trunks: 173, cell: 236, freeza: 252, buu: 144 };
 const AURA_COR = { goku: "#8fd4ff", vegeta: "#8fd4ff", gohan: "#8fd4ff", trunks: "#8fd4ff", piccolo: "#c9a7ff", cell: "#a4ff9e", freeza: "#e3a7ff", buu: "#ffb3e2" };
 
-function auraHTML(id, dissipando) {
+function raiosHTML() {
+    // v3.19: 4 raios por aura (8 na cena) quando OS DOIS carregam
+    // juntos — eletricidade estourando em volta dos dois corpos.
+    const posicoes = [
+        { left: "-6%", top: "-30%", dur: "0.34s", delay: "0s" },
+        { left: "82%", top: "-38%", dur: "0.42s", delay: "-0.15s" },
+        { left: "-14%", top: "18%", dur: "0.29s", delay: "-0.22s" },
+        { left: "92%", top: "10%", dur: "0.38s", delay: "-0.07s" }
+    ];
+    return posicoes.map(p => `<svg class="raio" style="left:${p.left};top:${p.top};animation-duration:${p.dur};animation-delay:${p.delay}" viewBox="0 0 20 44"><polyline points="13,1 5,19 10,19 3,43" fill="none" stroke="#7ce8ff" stroke-width="3.4" stroke-linejoin="round"/><polyline points="13,1 5,19 10,19 3,43" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/></svg>`).join("");
+}
+
+function auraHTML(id, dissipando, comRaios = false) {
     const cor = AURA_COR[id] || "#8fd4ff";
     const fagulhas = [8, 26, 44, 60, 76, 90].map((l, i) =>
         `<span class="fagulha" style="left:${l}%;animation-delay:${(i * 0.17).toFixed(2)}s;animation-duration:${(0.9 + (i % 3) * 0.22).toFixed(2)}s"></span>`).join("");
@@ -55,17 +67,17 @@ function auraHTML(id, dissipando) {
         return `<path class="chama ${cls}" fill="${cls === "c3" ? "#ffffff" : cor}" opacity="${op}" style="animation-delay:${(-i * 0.13).toFixed(2)}s" d="M${x} ${base} Q ${x + 1} ${base - h * 0.55} ${meio + incl} ${base - h} Q ${x + w - 1} ${base - h * 0.55} ${x + w} ${base} Z"/>`;
     }).join("");
     return `<div class="aura-ki${dissipando ? " dissipando" : ""}" style="--aura:${cor}">
-        <svg viewBox="0 0 100 120" preserveAspectRatio="none">${linguas}</svg>${fagulhas}</div>`;
+        <svg viewBox="0 0 100 120" preserveAspectRatio="none">${linguas}</svg>${fagulhas}${comRaios ? raiosHTML() : ""}</div>`;
 }
 
-export function spriteHTML(id, { transformado = false, ferido = false, atingido = false, carregando = false, dissipando = false } = {}) {
+export function spriteHTML(id, { transformado = false, ferido = false, atingido = false, carregando = false, dissipando = false, cargaDupla = false } = {}) {
     if (SPRITES_IMAGEM[id]) {
         const extras = `${transformado ? " ssj" : ""}${ferido ? " ferido" : ""}`;
         const auraSaindo = dissipando ? auraHTML(id, true) : "";
         if (carregando && SPRITES_CARGA[id]) {
             // v3.18: pose classica de carga + aura viva em volta do corpo.
             const pct = Math.round(SPRITES_CARGA[id] / SPRITES_IMAGEM[id] * 100);
-            return `<div class="sprite-img ${id}${extras}" style="--aura:${AURA_COR[id] || "#8fd4ff"}">${auraHTML(id, false)}<img class="carga-img" style="width: ${pct}%" src="img/sprite-${id}-carga.png" alt=""></div>`;
+            return `<div class="sprite-img ${id}${extras}" style="--aura:${AURA_COR[id] || "#8fd4ff"}">${auraHTML(id, false, cargaDupla)}<img class="carga-img" style="width: ${pct}%" src="img/sprite-${id}-carga.png" alt=""></div>`;
         }
         if (atingido && SPRITES_HIT[id]) {
             // v3.13: a pose de impacto SUBSTITUI o sprite (sem overlay) e
