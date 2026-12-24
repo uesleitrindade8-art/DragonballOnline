@@ -30,11 +30,20 @@ function cabeloSVG(id, cor) {
 // LARGURA do quadro (altura padrao 288) de cada folha idle de 6 frames.
 const SPRITES_IMAGEM = {"goku": 168, "vegeta": 141, "piccolo": 247, "gohan": 157, "trunks": 173, "cell": 166, "freeza": 194, "buu": 158};
 
+// Largura do quadro da pose de impacto de cada personagem (altura 288).
+const SPRITES_HIT = { goku: 171, vegeta: 180, piccolo: 240, gohan: 165, trunks: 163, cell: 160, freeza: 219, buu: 151 };
+
 export function spriteHTML(id, { transformado = false, ferido = false, atingido = false } = {}) {
     if (SPRITES_IMAGEM[id]) {
         const extras = `${transformado ? " ssj" : ""}${ferido ? " ferido" : ""}`;
-        const hit = atingido ? `<img class="hit-img" src="img/sprite-${id}-hit.png" alt="">` : "";
-        return `<div class="sprite-img ${id}${extras}"><div class="sprite-sheet" style="aspect-ratio: ${SPRITES_IMAGEM[id]} / 288"><img class="sheet-img" data-frames="6" src="img/sprite-${id}-idle-6f.png" alt=""></div>${hit}</div>`;
+        if (atingido && SPRITES_HIT[id]) {
+            // v3.13: a pose de impacto SUBSTITUI o sprite (sem overlay) e
+            // fica ate o proximo turno. A largura compensa a proporcao da
+            // pose para a ALTURA em cena ser a mesma do idle.
+            const pct = Math.round(SPRITES_HIT[id] / SPRITES_IMAGEM[id] * 100);
+            return `<div class="sprite-img ${id}${extras}"><img class="hit-solo" style="width: ${pct}%" src="img/sprite-${id}-hit.png" alt=""></div>`;
+        }
+        return `<div class="sprite-img ${id}${extras}"><div class="sprite-sheet" style="aspect-ratio: ${SPRITES_IMAGEM[id]} / 288"><img class="sheet-img" data-frames="6" src="img/sprite-${id}-idle-6f.png" alt=""></div></div>`;
     }
     const p = PALETAS[id] || PALETAS.goku;
     const cabelo = transformado && (id === "goku" || id === "vegeta") ? "#ffd83d" : p.cabelo;
@@ -102,9 +111,17 @@ export function posicaoPalco(estado) {
 // em pixels a partir da largura real do quadro — impossivel desalinhar,
 // ao contrario das tecnicas de %/steps que quebraram nas v3.7-v3.9.
 let _frameSprite = 0;
+let _tickSprite = 0;
+let _divisorImpacto = 1;
+
+// v3.13: camera lenta do impacto — o idle anda 4x mais devagar.
+export function setModoImpacto(ativo) { _divisorImpacto = ativo ? 4 : 1; }
+
 export function iniciarAnimacaoSprites() {
     if (window.__animSprites) return;
     window.__animSprites = setInterval(() => {
+        _tickSprite++;
+        if (_tickSprite % _divisorImpacto !== 0) return;
         _frameSprite++;
         document.querySelectorAll('.sheet-img').forEach(img => {
             const total = parseInt(img.dataset.frames || '6', 10);

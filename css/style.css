@@ -695,14 +695,31 @@ object-position: top center;
     .sprite-img.buu { width: 35px; }
 }
 
-/* ===== v3.12: pose de impacto (atingido) sobre o idle ===== */
-.sprite-img { position: relative; }
-.hit-img { position: absolute; bottom: 0; left: 50%; height: 100%; width: auto; pointer-events: none; image-rendering: pixelated; transform-origin: 50% 100%; animation: impacto 0.75s ease-out forwards; }
-@keyframes impacto {
-    0% { opacity: 0; transform: translateX(-50%) rotate(0deg); }
-    12% { opacity: 1; transform: translateX(-59%) rotate(-6deg); }
-    35% { transform: translateX(-52%) rotate(2.5deg); }
-    55% { transform: translateX(-49%) rotate(-1.2deg); }
-    75% { opacity: 1; transform: translateX(-50%) rotate(0.4deg); }
-    100% { opacity: 0; transform: translateX(-50%) rotate(0deg); }
+/* ===== v3.13: pose de impacto SUBSTITUI o sprite e persiste ===== */
+.hit-solo { display: block; margin: 0 auto; height: auto; image-rendering: pixelated; transform-origin: 50% 100%; animation: impacto-lento 2.6s ease-in-out infinite alternate; }
+@keyframes impacto-lento {
+    from { transform: rotate(-1.6deg) translateX(-1px); }
+    to { transform: rotate(0.8deg) translateX(1px); }
 }
+
+/* ===== v3.13: camera de impacto (zoom + camera lenta) ===== */
+.palco { transition: transform 0.4s ease-out, box-shadow 0.4s ease-out; transform-origin: 50% 62%; }
+.palco.camera-impacto { transform: scale(1.55); z-index: 30; box-shadow: 0 0 70px rgba(0,0,0,0.6); }
+.palco.camera-impacto .hit-solo { animation-duration: 10.4s; }
+.palco.camera-impacto .visual-cambaleando .sprite-img,
+.palco.camera-impacto .visual-cambaleando .sprite-svg { animation-duration: 3.6s; }
+.palco.camera-impacto .visual-atordoado .sprite-img,
+.palco.camera-impacto .visual-atordoado .sprite-svg { animation-duration: 2s; }
+.palco.camera-impacto .visual-carregando .sprite-img,
+.palco.camera-impacto .visual-carregando .sprite-svg { animation-duration: 1.8s; }
+.palco.camera-impacto .visual-ssj .sprite-img,
+.palco.camera-impacto .visual-ssj .sprite-svg { animation-duration: 2.4s; }
+
+/* ===== v3.14: linhas de impacto (manga) + proximidade no impacto ===== */
+.efeito-impacto { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.35s ease-out; z-index: 1; }
+.palco.camera-impacto .efeito-impacto { opacity: 1; }
+.efeito-impacto .linhas-radiais { position: absolute; inset: -45%; width: 190%; height: 190%; opacity: 0.5; animation: girar-linhas 9s ease-in-out infinite alternate; }
+.efeito-impacto .linhas-velocidade { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.34; animation: fluxo-linhas 5s ease-in-out infinite alternate; }
+@keyframes girar-linhas { from { transform: rotate(-3.5deg) scale(1); } to { transform: rotate(3.5deg) scale(1.07); } }
+@keyframes fluxo-linhas { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+.palco-lutador { position: relative; z-index: 2; }

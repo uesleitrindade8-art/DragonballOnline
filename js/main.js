@@ -3,7 +3,7 @@ import { PERSONAGENS } from './data.js';
 import { mostrarTela, renderizarPersonagens } from './ui.js';
 import { resolverTurno, resolverClash } from './engine.js';
 import { firebaseConfig } from './firebase-config.js';
-import { spriteHTML, classeVisual, posicaoPalco, iniciarAnimacaoSprites } from './sprites.js';
+import { spriteHTML, classeVisual, posicaoPalco, iniciarAnimacaoSprites, setModoImpacto } from './sprites.js';
 
 iniciarAnimacaoSprites();
 import { tocarSom, alternarSom } from './audio.js';
@@ -28,6 +28,17 @@ let meuPreparando = false;
 let oponentePreparando = false;
 let turnoAtual = 0;
 let meuTransformado = false;
+// v3.13: pose de impacto persistente (ate o proximo turno) e camera lenta
+let poseImpactoJog = false;
+let poseImpactoOpon = false;
+let impactoFisicoAtivo = false;
+
+function definirCameraImpacto(ativo) {
+    impactoFisicoAtivo = ativo;
+    const palco = document.getElementById('palco');
+    if (palco) palco.classList.toggle('camera-impacto', ativo);
+    setModoImpacto(ativo);
+}
 let oponenteTransformado = false;
 let jaTransformou = false;
 let meuFreezaSurvived = false;
@@ -346,6 +357,9 @@ document.getElementById('lista-personagens').addEventListener('click', async (ev
 
 // --- LÓGICA DE BATALHA ---
 function iniciarBatalhaLocal() {
+    poseImpactoJog = false;
+    poseImpactoOpon = false;
+    definirCameraImpacto(false);
     mostrarTela('tela-batalha');
     estado = {
         meuHP: 100, meuKi: 30, meuStun: 0,
@@ -706,7 +720,7 @@ function atualizarStatusUI() {
     if (palcoJog) {
         const posJ = posicaoPalco(estado.meuEstado);
         palcoJog.style.transform = `translate(${posJ.x}px, ${posJ.y}px) rotate(${posJ.r}deg)`;
-        palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50, atingido: classeDanoJog === "anim-dano" })}</div>`;
+        palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50, atingido: poseImpactoJog })}</div>`;
     }
     document.getElementById('info-jogador').innerHTML = `
         <div class="avatar-wrapper"><img id="avatar-jog" class="avatar-lutador" src="${meuPersonagem.imgNormal}" alt="${meuPersonagem.nome}"></div>
@@ -720,7 +734,22 @@ function atualizarStatusUI() {
     if (palcoOp) {
         const posO = posicaoPalco(estado.oponenteEstado);
         palcoOp.style.transform = `translate(${-posO.x}px, ${posO.y}px) rotate(${-posO.r}deg)`;
-        palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50, atingido: classeDanoOpon === "anim-dano" })}</div>`;
+        palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50, atingido: poseImpactoOpon })}</div>`;
+    }
+    // v3.14: no impacto fisico os dois estao corpo a corpo — o palco
+    // ignora os offsets de estado e gruda os lutadores no centro,
+    // que e onde a camera esta focada.
+    if (impactoFisicoAtivo) {
+        const palcoEl = document.getElementById('palco');
+        const pj = document.getElementById('palco-jogador');
+        const po = document.getElementById('palco-oponente');
+        if (palcoEl && pj && po) {
+            const w = palcoEl.clientWidth;
+            const centroJ = pj.offsetLeft + pj.offsetWidth / 2;
+            const centroO = po.offsetLeft + po.offsetWidth / 2;
+            pj.style.transform = `translate(${Math.round(w / 2 - 42 - centroJ)}px, 0px)`;
+            po.style.transform = `translate(${Math.round(w / 2 + 42 - centroO)}px, 0px)`;
+        }
     }
     document.getElementById('info-oponente').innerHTML = `
         <div class="avatar-wrapper direita-avatar"><img id="avatar-opon" class="avatar-lutador" src="${oponentePersonagem.imgNormal}" alt="${oponentePersonagem.nome}"></div>
@@ -1162,6 +1191,14 @@ function aplicarResultadoTurno(movA, movB, resultado) {
     } else {
         estado.oponenteHP = Math.max(0, estado.oponenteHP - resultado.danoB);
     }
+
+    // === v3.13: POSE DE IMPACTO + CAMERA (golpe fisico que conecta) ===
+    poseImpactoJog = resultado.danoA > 0;
+    poseImpactoOpon = resultado.danoB > 0;
+    definirCameraImpacto(
+        (resultado.danoB > 0 && movA.familia === "Fisico") ||
+        (resultado.danoA > 0 && movB.familia === "Fisico")
+    );
 
     estado.meuKi = Math.min(100, Math.max(0, estado.meuKi + resultado.kiA));
     estado.oponenteKi = Math.min(100, Math.max(0, estado.oponenteKi + resultado.kiB));
