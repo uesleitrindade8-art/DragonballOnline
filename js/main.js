@@ -641,7 +641,7 @@ function verificarTransformacao() {
         btn.style.gridColumn = 'span 2';
         btn.style.background = '#f1c40f';
         btn.style.color = '#000';
-        btn.innerHTML = conteudoBotaoGolpe("Transformar — Super Saiyajin", 0, null, 'raio');
+        btn.innerHTML = conteudoBotaoGolpe("Transformar — Super Saiyajin", 0, null, 'carregar');
         btn.onclick = () => escolherMovimento(TRANSFORMAR_SSJ);
         menu.appendChild(btn);
     }
@@ -730,26 +730,36 @@ function atualizarStatusUI() {
     `;
 }
 
-// === Botoes estilo jogo (v3.4): icone por tipo + nome limpo + chips de dano/Ki ===
-const ICONES_GOLPE = {
-    punho: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 6 6-1.6-1.5 6.1L24 13l-5.1 2.5 1.5 6.1-6-1.6L12 26l-2.4-6-6 1.6 1.5-6.1L0 13l5.1-2.5L3.6 4.4l6 1.6z" transform="scale(0.92)"/></svg>',
-    energia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.5 4.5l2.8 2.8M16.7 16.7l2.8 2.8M19.5 4.5l-2.8 2.8M7.3 16.7l-2.8 2.8"/></svg>',
-    escudo: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l9 3v6c0 5.5-3.8 10.4-9 12-5.2-1.6-9-6.5-9-12V4z"/><path d="M12 4l6 2v4.2c0 3.9-2.6 7.4-6 8.8-3.4-1.4-6-4.9-6-8.8V6z" fill="rgba(0,0,0,0.35)"/></svg>',
-    raio: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
-    espiral: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4" stroke-linecap="round"/></svg>'
+// === Botoes estilo jogo (v3.5): icones ilustrados por golpe (img/icones/) ===
+const ICONE_POR_GOLPE = {
+    seq_socos: 'soco', golpe_cabeca: 'soco', martelo: 'soco',
+    chute_giratorio: 'chute', chute_ascendente: 'chute',
+    agarrao: 'agarrao', leitura_golpe: 'agarrao',
+    rajada_ki: 'energia', onda_ampla: 'energia', genki_dama: 'energia',
+    kamehameha: 'feixe', super_kamehameha: 'feixe', galick_ho: 'feixe',
+    makankosappo: 'feixe', death_beam: 'feixe', masenko: 'feixe', burning_attack: 'feixe',
+    guarda_alta: 'defesa', bloqueio_pernas: 'defesa', postura_fechada: 'defesa',
+    aguentar_firme: 'defesa', sacudir_cabeca: 'defesa',
+    carregar_ki: 'carregar',
+    zanzoken: 'velocidade', teleporte_golpe: 'velocidade', aproximar: 'velocidade', aproximar_vel: 'velocidade',
+    subir_ceus: 'voo', descer_ceus: 'voo', fugir: 'voo', forcar_estab: 'voo',
+    explosao_aura: 'explosao', explosao_buu: 'explosao', contra_furioso: 'explosao', reversal: 'explosao',
+    esperar: 'espera', deixar_recuperar: 'espera',
+    finalizar_fisico: 'finalizar', finalizar_ki: 'finalizar', finalizar_super: 'finalizar'
 };
 function iconeDoGolpe(mov) {
-    if (!mov) return 'espiral';
-    if (mov.efeito === 'Carregar') return 'raio';
-    if (mov.familia === 'Fisico') return 'punho';
+    if (!mov) return 'espera';
+    if (mov.id && ICONE_POR_GOLPE[mov.id]) return ICONE_POR_GOLPE[mov.id];
+    if (mov.efeito === 'Carregar') return 'carregar';
+    if (mov.familia === 'Fisico') return 'soco';
     if (mov.familia === 'Ki') return 'energia';
-    if (mov.familia === 'Defesa') return 'escudo';
-    return 'espiral';
+    if (mov.familia === 'Defesa') return 'defesa';
+    return 'espera';
 }
 function conteudoBotaoGolpe(nome, dano, ki, icone) {
     const chipDano = dano > 0 ? `<span class="stat-dano">💥 ${dano} DANO</span>` : '';
     const chipKi = (ki !== null && ki !== undefined) ? `<span class="stat-ki">💧 ${ki} KI</span>` : '';
-    return `<span class="btn-icone">${ICONES_GOLPE[icone] || ICONES_GOLPE.espiral}</span><span class="btn-texto"><span class="btn-nome">${nome}</span><span class="btn-stats">${chipDano}${chipKi}</span></span>`;
+    return `<span class="btn-icone"><img class="icone-img" src="img/icones/${icone}.png" alt=""></span><span class="btn-texto"><span class="btn-nome">${nome}</span><span class="btn-stats">${chipDano}${chipKi}</span></span>`;
 }
 
 function renderizarBotoes() {
@@ -1230,13 +1240,11 @@ function aplicarResultadoTurno(movA, movB, resultado) {
 
     if (pularTransicoes || quebraDeGuardaAtiva) {
         // Pula as transições normais (Combo e Quebra de Guarda já foram aplicados acima)
-    } else if (resultado.proximoEstadoA) {
-        estado.meuEstado = resultado.proximoEstadoA;
-        if (resultado.proximoEstadoB) {
-            estado.oponenteEstado = resultado.proximoEstadoB;
-        } else {
-            estado.oponenteEstado = oponEstadoAnterior;
-        }
+    } else if (resultado.proximoEstadoA || resultado.proximoEstadoB) {
+        // v3.6: aplica cada lado de forma independente — antes, um estado
+        // unilateral do motor (ex.: so o oponente lancado) era descartado.
+        if (resultado.proximoEstadoA) estado.meuEstado = resultado.proximoEstadoA;
+        if (resultado.proximoEstadoB) estado.oponenteEstado = resultado.proximoEstadoB;
     } else if (estado.oponStun >= 3) {
         estado.oponenteEstado = "Atordoado";
         estado.meuEstado = "Neutro";

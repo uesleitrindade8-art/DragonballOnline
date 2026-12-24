@@ -116,7 +116,10 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
 
     if (isPrepararGenkiA || isPrepararGenkiB) {
         if (isPrepararGenkiA) {
-            if (escolhaB.efeito === "Disparar") { // Kamehameha cancela
+            if (escolhaB.efeito === "Aproximar" || escolhaB.efeito === "AproximarVel") {
+                proximoEstadoA = "Cambaleando"; proximoEstadoB = "Ofensiva";
+                narracao = "Você ergue as mãos ao céu... e o oponente aproveita para fechar a distância! Ele está em cima de você!";
+            } else if (escolhaB.efeito === "Disparar") { // Kamehameha cancela
                 danoA = escolhaB.dano; cancelarA = true;
                 narracao = "O Kamehameha do oponente te atinge em cheio! A concentração é quebrada e a Genki Dama se desfaz!";
                 proximoEstadoB = "Ofensiva"; proximoEstadoA = "Cambaleando";
@@ -127,7 +130,10 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
                 narracao = sortearFrase(["Você ergue as mãos ao céu... O planeta responde vibrando!", "A natureza clama por justiça. Energia de todos converge!"]);
             }
         } else if (isPrepararGenkiB) {
-            if (escolhaA.efeito === "Disparar") {
+            if (escolhaA.efeito === "Aproximar" || escolhaA.efeito === "AproximarVel") {
+                proximoEstadoA = "Ofensiva"; proximoEstadoB = "Cambaleando";
+                narracao = "O oponente ergue as mãos ao céu... e você aproveita para fechar a distância! Você está em cima dele!";
+            } else if (escolhaA.efeito === "Disparar") {
                 danoB = escolhaA.dano; cancelarB = true;
                 narracao = "Seu Kamehameha atinge o oponente em cheio! A concentração dele é quebrada e a Genki Dama se desfaz!";
                 proximoEstadoA = "Ofensiva"; proximoEstadoB = "Cambaleando";
@@ -138,7 +144,7 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
                 narracao = sortearFrase(["Oponente ergue as mãos... A natureza clama!", "A esperança de todos se forma nas mãos do oponente.", "Uma aura colossal vem de cima. A arena treme!"]);
             }
         }
-        return { danoA, danoB, kiA, kiB, narracao, cancelarA, cancelarB, transformouA, transformouB, proximoEstadoA: null, proximoEstadoB: null, clashDetectado };
+        return { danoA, danoB, kiA, kiB, narracao, cancelarA, cancelarB, transformouA, transformouB, proximoEstadoA, proximoEstadoB, clashDetectado };
     }
 
     const isDispararGenkiA = escolhaA.efeito === "DispararGenki";
@@ -204,13 +210,15 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
         return { danoA, danoB, kiA, kiB, narracao, cancelarA, cancelarB, transformouA, transformouB, proximoEstadoA, proximoEstadoB, clashDetectado };
     }
     if (isReversalA) {
-        if (escolhaB.familia === "Fisico") { danoB = escolhaA.dano; narracao = sortearFrase(["REVERSAL! Você interceptou o físico e inverteu a situação!", "Golpe de desespero conectado! A Ofensiva é sua agora!"]); }
+        if (escolhaB.familia === "Fisico") { danoB = escolhaA.dano; proximoEstadoA = "Ofensiva"; proximoEstadoB = "Cambaleando"; narracao = sortearFrase(["REVERSAL! Você interceptou o físico e inverteu a situação!", "Golpe de desespero conectado! A Ofensiva é sua agora!"]); }
         else { danoA = escolhaB.dano; narracao = sortearFrase(["Reversal falhou! O oponente não atacou fisicamente.", "Você tentou reverter, mas o oponente fez outra coisa. Apanhou!"]); }
+        if (escolhaB.efeito === "Aproximar" || escolhaB.efeito === "AproximarVel") { proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro"; narracao += " E ele ainda fechou a distância! Corpo a corpo!"; }
         return { danoA, danoB, kiA, kiB, narracao, cancelarA, cancelarB, transformouA, transformouB, proximoEstadoA, proximoEstadoB, clashDetectado };
     }
     if (isReversalB) {
-        if (escolhaA.familia === "Fisico") { danoA = escolhaB.dano; narracao = sortearFrase(["REVERSAL do oponente! Seu ataque físico foi interceptado!", "O oponente leu seu golpe e inverteu a pressão!"]); }
+        if (escolhaA.familia === "Fisico") { danoA = escolhaB.dano; proximoEstadoB = "Ofensiva"; proximoEstadoA = "Cambaleando"; narracao = sortearFrase(["REVERSAL do oponente! Seu ataque físico foi interceptado!", "O oponente leu seu golpe e inverteu a pressão!"]); }
         else { danoB = escolhaA.dano; narracao = sortearFrase(["Reversal do oponente falhou miseravelmente!", "Ele esperava um soco, mas você fez outra coisa!"]); }
+        if (escolhaA.efeito === "Aproximar" || escolhaA.efeito === "AproximarVel") { proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro"; narracao += " E você ainda fechou a distância! Corpo a corpo!"; }
         return { danoA, danoB, kiA, kiB, narracao, cancelarA, cancelarB, transformouA, transformouB, proximoEstadoA, proximoEstadoB, clashDetectado };
     }
 
@@ -300,17 +308,17 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
         }
         if (isAgarraoA) {
             if (escolhaB.familia === "Defesa") {
-                danoB = escolhaA.dano; proximoEstadoA = "Neutro"; proximoEstadoB = "Distancia";
+                danoB = escolhaA.dano; proximoEstadoA = "OfensivaDist"; proximoEstadoB = "CambaleandoDist";
                 narracao = "AGARRÃO BRUTAL! Você ignora a guarda, dá uma joelhada e o joga para a distância!";
             } else if (escolhaB.familia === "Ki") {
-                danoA = escolhaB.dano; proximoEstadoB = "Distancia"; proximoEstadoA = "Cambaleando";
+                danoA = escolhaB.dano; proximoEstadoB = "OfensivaDist"; proximoEstadoA = "CambaleandoDist";
                 narracao = "O oponente usa Ki para te afastar! O Agarrão falhou!";
             } else if (escolhaB.efeito === "Carregar") {
                 kiB += 30; proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
                 narracao = "O oponente se move para trás e evade o Agarrão, carregando +30 de Ki!";
             } else if (escolhaB.familia === "Fisico") {
                 if (venceSubTipo[escolhaA.subTipo] === escolhaB.subTipo) {
-                    danoB = escolhaA.dano; proximoEstadoB = "Distancia"; proximoEstadoA = "Neutro";
+                    danoB = escolhaA.dano; proximoEstadoB = "CambaleandoDist"; proximoEstadoA = "OfensivaDist";
                     narracao = "Seu Agarrão domina o golpe físico e o joga para longe!";
                 } else if (venceSubTipo[escolhaB.subTipo] === escolhaA.subTipo) {
                     danoA = escolhaB.dano; proximoEstadoA = "Cambaleando"; proximoEstadoB = "Ofensiva";
@@ -327,17 +335,17 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
         }
         if (isAgarraoB) {
             if (escolhaA.familia === "Defesa") {
-                danoA = escolhaB.dano; proximoEstadoB = "Neutro"; proximoEstadoA = "Distancia";
+                danoA = escolhaB.dano; proximoEstadoB = "OfensivaDist"; proximoEstadoA = "CambaleandoDist";
                 narracao = "AGARRÃO BRUTAL do oponente! Ele ignora sua guarda e te joga para a distância!";
             } else if (escolhaA.familia === "Ki") {
-                danoB = escolhaA.dano; proximoEstadoA = "Distancia"; proximoEstadoB = "Cambaleando";
+                danoB = escolhaA.dano; proximoEstadoA = "OfensivaDist"; proximoEstadoB = "CambaleandoDist";
                 narracao = "Você usa Ki para afastar o oponente! O Agarrão falhou!";
             } else if (escolhaA.efeito === "Carregar") {
                 kiA += 30; proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
                 narracao = "Você se move para trás e evade o Agarrão, carregando +30 de Ki!";
             } else if (escolhaA.familia === "Fisico") {
                 if (venceSubTipo[escolhaB.subTipo] === escolhaA.subTipo) {
-                    danoA = escolhaB.dano; proximoEstadoA = "Distancia"; proximoEstadoB = "Neutro";
+                    danoA = escolhaB.dano; proximoEstadoA = "CambaleandoDist"; proximoEstadoB = "OfensivaDist";
                     narracao = "O Agarrão do oponente domina seu golpe e te joga para longe!";
                 } else if (venceSubTipo[escolhaA.subTipo] === escolhaB.subTipo) {
                     danoB = escolhaA.dano; proximoEstadoB = "Cambaleando"; proximoEstadoA = "Ofensiva";
@@ -369,8 +377,10 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
     // 3.6 Matriz À Distância (GDD 6.2)
     const isAproxA = escolhaA.efeito === "Aproximar" || escolhaA.efeito === "AproximarVel";
     const isAproxB = escolhaB.efeito === "Aproximar" || escolhaB.efeito === "AproximarVel";
+    const isElevMovA = escolhaA.efeito === "SubirCeus" || escolhaA.efeito === "DescerCeus";
+    const isElevMovB = escolhaB.efeito === "SubirCeus" || escolhaB.efeito === "DescerCeus";
 
-    if (isAproxA || isAproxB) {
+    if ((isAproxA || isAproxB) && !isElevMovA && !isElevMovB) {
         if (escolhaA.efeito === "AproximarVel" && escolhaB.efeito === "AproximarVel") {
             danoA = 5; danoB = 5; proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
             narracao = sortearFrase(["CHOQUE VELOZ! Ambos se cruzam no ar e colidem pesado! 5 de dano para cada. Volta ao Neutro.", "Impulso duplo! Vocês se chocam no meio da arena!", "Velocidade máxima dos dois lados! O impacto ecoa!"]);
@@ -393,6 +403,7 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
             kiA += 30; proximoEstadoB = "Ofensiva"; proximoEstadoA = "Cambaleando";
             narracao = sortearFrase(["Oponente se aproxima e te pega carregando Ki (mas você ganhou a energia)!", "Caminhada triunfante dele! Você estava distraído, mas sua aura cresceu!", "O oponente invade seu espaço enquanto você focava em energia, mas você concluiu a carga!"]);
         } else if (isAproxA && isAproxB) {
+            proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
             narracao = sortearFrase(["Ambos se aproximam. Volta ao Neutro.", "Distância fechada pelos dois lados. Fim de papo.", "Corpo a corpo novamente. A luta esquenta!"]);
         } else if (escolhaA.efeito === "Aproximar" && escolhaB.familia === "Ki") {
             danoA = escolhaB.dano; narracao = sortearFrase(["Você tentou se aproximar devagar e tomou Ki direto!", "Caminhar foi erro. O oponente te bombardeou de longe!", "Aproximação lenta custa caro. Ki cheio no peito!"]);
@@ -404,7 +415,39 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
         } else if (escolhaB.efeito === "Aproximar" && escolhaA.familia === "Defesa") {
             proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
             narracao = sortearFrase(["O oponente se aproxima com cuidado enquanto você mantém a guarda. Corpo a corpo!", "Aproximação cautelosa dele. Você o observa chegar.", "O oponente fecha a distância, você recua um passo na guarda."]);
+        } else if (escolhaA.efeito === "AproximarVel" && escolhaB.familia === "Defesa") {
+            // O CASO DO BUG: aproximacao em velocidade contra guarda — fecha a distancia
+            proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
+            narracao = sortearFrase(["Aproximação em velocidade! Você surge na frente do oponente em guarda. Corpo a corpo!", "Flash veloz! Nem a guarda dele te manteve longe. A distância acabou!", "Você cruza a arena num piscar e cola no oponente!"]);
+        } else if (escolhaB.efeito === "AproximarVel" && escolhaA.familia === "Defesa") {
+            proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
+            narracao = sortearFrase(["Oponente se aproxima em velocidade! Ele surge na sua frente, mesmo em guarda. Corpo a corpo!", "Flash veloz dele! Sua guarda não o manteve longe. A distância acabou!", "Ele cruza a arena num piscar e cola em você!"]);
+        } else if (escolhaA.efeito === "AproximarVel" && escolhaB.familia === "Fisico") {
+            proximoEstadoA = "Ofensiva"; proximoEstadoB = "Cambaleando";
+            narracao = sortearFrase(["Aproximação em velocidade! O golpe físico corta o vazio e você chega na Ofensiva!", "Ele socou o ar! Você já estava atrás dele!"]);
+        } else if (escolhaB.efeito === "AproximarVel" && escolhaA.familia === "Fisico") {
+            proximoEstadoB = "Ofensiva"; proximoEstadoA = "Cambaleando";
+            narracao = sortearFrase(["Oponente se aproxima em velocidade! Seu golpe corta o vazio e ele chega na Ofensiva!", "Você socou o ar! Ele já estava atrás de você!"]);
+        } else if (escolhaA.efeito === "AproximarVel" && escolhaB.efeito === "Esperar") {
+            proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
+            narracao = sortearFrase(["O oponente recua, mas você é rápido demais e cola nele! Corpo a corpo!", "Ele tentou ganhar distância, mas seu flash o alcançou!"]);
+        } else if (escolhaB.efeito === "AproximarVel" && escolhaA.efeito === "Esperar") {
+            proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
+            narracao = sortearFrase(["Você recua, mas o oponente é rápido demais e cola em você! Corpo a corpo!", "Você tentou ganhar distância, mas o flash dele te alcançou!"]);
+        } else if (escolhaA.efeito === "Aproximar" && escolhaB.efeito === "Esperar") {
+            proximoEstadoA = "Distancia"; proximoEstadoB = "Distancia";
+            narracao = sortearFrase(["Você avança, mas o oponente recua na mesma medida. A distância continua!", "Passo pra frente, passo pra trás. Ninguém ganhou terreno!"]);
+        } else if (escolhaB.efeito === "Aproximar" && escolhaA.efeito === "Esperar") {
+            proximoEstadoA = "Distancia"; proximoEstadoB = "Distancia";
+            narracao = sortearFrase(["O oponente avança, mas você recua na mesma medida. A distância continua!", "Passo pra frente dele, passo pra trás seu. Ninguém ganhou terreno!"]);
+        } else if ((escolhaA.efeito === "Aproximar" || escolhaA.efeito === "AproximarVel") && escolhaB.efeito === "Zanzoken") {
+            proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
+            narracao = sortearFrase(["Você fecha a distância e ele some... reaparecendo ao seu lado! Corpo a corpo!", "Zanzoken inútil contra sua aproximação! Vocês estão cara a cara!"]);
+        } else if ((escolhaB.efeito === "Aproximar" || escolhaB.efeito === "AproximarVel") && escolhaA.efeito === "Zanzoken") {
+            proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
+            narracao = sortearFrase(["Ele fecha a distância e você some... reaparecendo ao lado dele! Corpo a corpo!", "Seu Zanzoken não o manteve longe! Vocês estão cara a cara!"]);
         } else {
+            proximoEstadoA = "Neutro"; proximoEstadoB = "Neutro";
             narracao = sortearFrase(["A distância foi fechada. Volta ao Neutro.", "O gap foi fechado. Corpo a corpo novamente!", "Vocês se reencontram no centro da arena."]);
         }
         return { danoA, danoB, kiA, kiB, narracao, cancelarA, cancelarB, transformouA, transformouB, proximoEstadoA, proximoEstadoB, clashDetectado };
@@ -505,10 +548,10 @@ export function resolverTurno(escolhaA, escolhaB, custoKiA = 0, custoKiB = 0, es
             narracao = sortearFrase(["Oponente deixou você se recuperar. Volta ao Neutro.", "Ele afrouxou a guarda. Você respira fundo.", "Trégua inesperada. Você limpa a cabeça e volta ao Neutro."]);
         } else if (escolhaA.efeito === "Aura") {
             if (escolhaB.efeito === "Estabilidade") { danoB = Math.floor(escolhaA.dano * 0.5); narracao = sortearFrase(["Explosão de aura! O oponente resistiu, mas levou dano reduzido.", "Sua aura explodi! Ele se protegeu, mas o impacto doou.", "O oponente cruza os braços, mas sua aura o empurra metade do dano."]); }
-            else { danoB = escolhaA.dano; narracao = sortearFrase(["Explosão de aura! O oponente foi arremessado de volta à distância.", "Você explode energia de raiva! O oponente voa longe.", "Sua aura cataclísmica manda ele de volta à parede!"]); proximoEstadoB = "Distancia"; }
+            else { danoB = escolhaA.dano; narracao = sortearFrase(["Explosão de aura! O oponente foi arremessado de volta à distância.", "Você explode energia de raiva! O oponente voa longe.", "Sua aura cataclísmica manda ele de volta à parede!"]); proximoEstadoB = "Distancia"; proximoEstadoA = "Distancia"; }
         } else if (escolhaB.efeito === "Aura") {
             if (escolhaA.efeito === "Estabilidade") { danoA = Math.floor(escolhaB.dano * 0.5); narracao = sortearFrase(["Oponente usa Aura! Você resistiu, mas levou dano reduzido.", "Aura exploda! Você se protegeu, mas o impacto doou.", "Você cruza os braços, mas a aura dele te empurra metade do dano."]); }
-            else { danoA = escolhaB.dano; narracao = sortearFrase(["Oponente usa Explosão de aura! Você é arremessado à distância.", "A raiva dele explode! Você voa longe.", "Aura cataclísmica! Você é empurrado de volta!"]); proximoEstadoA = "Distancia"; }
+            else { danoA = escolhaB.dano; narracao = sortearFrase(["Oponente usa Explosão de aura! Você é arremessado à distância.", "A raiva dele explode! Você voa longe.", "Aura cataclísmica! Você é empurrado de volta!"]); proximoEstadoA = "Distancia"; proximoEstadoB = "Distancia"; }
         } else {
             if (escolhaA.subTipo === escolhaB.subTipo) {
                 danoA = Math.floor(escolhaB.dano * 0.3); danoB = Math.floor(escolhaA.dano * 0.3);
