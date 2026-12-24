@@ -38,6 +38,13 @@ function definirCameraImpacto(ativo) {
     const palco = document.getElementById('palco');
     if (palco) palco.classList.toggle('camera-impacto', ativo);
     setModoImpacto(ativo);
+    // v3.15: as linhas de impacto sao um estouro breve (2,4s) no inicio
+    // do impacto, nao um fundo permanente — reinicia a cada impacto.
+    const fx = document.getElementById('efeito-impacto');
+    if (fx) {
+        fx.classList.remove('ativo');
+        if (ativo) { void fx.offsetWidth; fx.classList.add('ativo'); }
+    }
 }
 let oponenteTransformado = false;
 let jaTransformou = false;
