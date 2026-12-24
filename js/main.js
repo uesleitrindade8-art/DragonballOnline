@@ -706,7 +706,7 @@ function atualizarStatusUI() {
     if (palcoJog) {
         const posJ = posicaoPalco(estado.meuEstado);
         palcoJog.style.transform = `translate(${posJ.x}px, ${posJ.y}px) rotate(${posJ.r}deg)`;
-        palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50 })}</div>`;
+        palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50, atingido: classeDanoJog === "anim-dano" })}</div>`;
     }
     document.getElementById('info-jogador').innerHTML = `
         <div class="avatar-wrapper"><img id="avatar-jog" class="avatar-lutador" src="${meuPersonagem.imgNormal}" alt="${meuPersonagem.nome}"></div>
@@ -720,7 +720,7 @@ function atualizarStatusUI() {
     if (palcoOp) {
         const posO = posicaoPalco(estado.oponenteEstado);
         palcoOp.style.transform = `translate(${-posO.x}px, ${posO.y}px) rotate(${-posO.r}deg)`;
-        palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50 })}</div>`;
+        palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50, atingido: classeDanoOpon === "anim-dano" })}</div>`;
     }
     document.getElementById('info-oponente').innerHTML = `
         <div class="avatar-wrapper direita-avatar"><img id="avatar-opon" class="avatar-lutador" src="${oponentePersonagem.imgNormal}" alt="${oponentePersonagem.nome}"></div>

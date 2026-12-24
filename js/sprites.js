@@ -30,10 +30,11 @@ function cabeloSVG(id, cor) {
 // LARGURA do quadro (altura padrao 288) de cada folha idle de 6 frames.
 const SPRITES_IMAGEM = {"goku": 168, "vegeta": 141, "piccolo": 247, "gohan": 157, "trunks": 173, "cell": 166, "freeza": 194, "buu": 158};
 
-export function spriteHTML(id, { transformado = false, ferido = false } = {}) {
+export function spriteHTML(id, { transformado = false, ferido = false, atingido = false } = {}) {
     if (SPRITES_IMAGEM[id]) {
         const extras = `${transformado ? " ssj" : ""}${ferido ? " ferido" : ""}`;
-        return `<div class="sprite-img ${id}${extras}"><div class="sprite-sheet" style="aspect-ratio: ${SPRITES_IMAGEM[id]} / 288"><img class="sheet-img" data-frames="6" src="img/sprite-${id}-idle-6f.png" alt=""></div></div>`;
+        const hit = atingido ? `<img class="hit-img" src="img/sprite-${id}-hit.png" alt="">` : "";
+        return `<div class="sprite-img ${id}${extras}"><div class="sprite-sheet" style="aspect-ratio: ${SPRITES_IMAGEM[id]} / 288"><img class="sheet-img" data-frames="6" src="img/sprite-${id}-idle-6f.png" alt=""></div>${hit}</div>`;
     }
     const p = PALETAS[id] || PALETAS.goku;
     const cabelo = transformado && (id === "goku" || id === "vegeta") ? "#ffd83d" : p.cabelo;

@@ -694,3 +694,15 @@ object-position: top center;
     .sprite-img.freeza { width: 43px; }
     .sprite-img.buu { width: 35px; }
 }
+
+/* ===== v3.12: pose de impacto (atingido) sobre o idle ===== */
+.sprite-img { position: relative; }
+.hit-img { position: absolute; bottom: 0; left: 50%; height: 100%; width: auto; pointer-events: none; image-rendering: pixelated; transform-origin: 50% 100%; animation: impacto 0.75s ease-out forwards; }
+@keyframes impacto {
+    0% { opacity: 0; transform: translateX(-50%) rotate(0deg); }
+    12% { opacity: 1; transform: translateX(-59%) rotate(-6deg); }
+    35% { transform: translateX(-52%) rotate(2.5deg); }
+    55% { transform: translateX(-49%) rotate(-1.2deg); }
+    75% { opacity: 1; transform: translateX(-50%) rotate(0.4deg); }
+    100% { opacity: 0; transform: translateX(-50%) rotate(0deg); }
+}
