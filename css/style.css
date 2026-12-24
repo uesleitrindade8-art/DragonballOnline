@@ -147,11 +147,11 @@ input {
 .arena-combate {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    min-height: 100%;
     width: 100%;
     padding: 15px;
     gap: 10px;
-    justify-content: space-between;
+    justify-content: flex-start;
 }
 
 .combatentes {
@@ -257,8 +257,8 @@ filter: drop-shadow(2px 2px 2px #000);
 .barra-ki { background: #3498db; }
 
 .area-gifs {
-    flex: 1;
-    min-height: 120px;
+    flex: none;
+    min-height: 70px;
     background: radial-gradient(circle, #222 0%, #111 100%);
     border-radius: 8px;
     display: flex;
@@ -275,7 +275,7 @@ filter: drop-shadow(2px 2px 2px #000);
 }
 
 .log-narracao {
-    height: 100px; /* Aumentado */
+    height: 76px;
     width: 100%;
     background: #000;
     border: 1px solid #555;
@@ -291,7 +291,9 @@ filter: drop-shadow(2px 2px 2px #000);
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
     overflow-y: auto; /* Permite a rolagem vertical */
-    max-height: 30vh; /* Limita a no máximo 30% da altura da tela */
+    max-height: 32vh; /* Limita a no máximo 32% da altura da tela */
+    min-height: 120px; /* Nunca pode ser esmagado pelos outros blocos */
+    flex-shrink: 0; /* O palco e o log nao podem roubar o espaco dos botoes */
     padding-right: 5px; /* Espaço para a barra de rolagem não cobrir o botão */
 }
 
@@ -477,7 +479,7 @@ filter: drop-shadow(2px 2px 2px #000);
 .palco {
     position: relative;
     width: 100%;
-    min-height: 240px;
+    min-height: 190px;
     border-radius: 12px;
     overflow: hidden;
     background: linear-gradient(180deg, #7ec8e3 0%, #bfe8f7 45%, #e8d8a8 46%, #c9a86a 100%);
@@ -511,4 +513,12 @@ filter: drop-shadow(2px 2px 2px #000);
     .palco { min-height: 190px; padding: 8px 6px 12px; }
     .palco-lutador { width: 96px; }
     .sprite-wrap .sprite-svg { width: 82px; }
+}
+
+/* ===== v2.1: telas baixas (notebooks) — palco e log compactos ===== */
+@media (max-height: 820px) {
+    .palco { min-height: 148px; padding: 6px 20px 10px; }
+    .sprite-wrap .sprite-svg { width: 82px; }
+    .log-narracao { height: 58px; }
+    .area-gifs { min-height: 54px; }
 }
