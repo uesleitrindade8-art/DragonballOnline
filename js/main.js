@@ -32,18 +32,41 @@ let meuTransformado = false;
 let poseImpactoJog = false;
 let poseImpactoOpon = false;
 let impactoFisicoAtivo = false;
+// v3.18: pose de carga de Ki (persiste na decisao) e aura dissipando
+let poseCargaJog = false;
+let poseCargaOpon = false;
+let dissipandoJog = false;
+let dissipandoOpon = false;
+let cameraTimer = null;
 
 function definirCameraImpacto(ativo) {
     impactoFisicoAtivo = ativo;
     const palco = document.getElementById('palco');
-    if (palco) palco.classList.toggle('camera-impacto', ativo);
-    setModoImpacto(ativo);
-    // v3.15: as linhas de impacto sao um estouro breve (2,4s) no inicio
-    // do impacto, nao um fundo permanente — reinicia a cada impacto.
     const fx = document.getElementById('efeito-impacto');
-    if (fx) {
-        fx.classList.remove('ativo');
-        if (ativo) { void fx.offsetWidth; fx.classList.add('ativo'); }
+    if (!ativo) {
+        clearTimeout(cameraTimer);
+        if (palco) palco.classList.remove('camera-impacto', 'camera-rapida');
+        setModoImpacto(false);
+        if (fx) fx.classList.remove('ativo');
+        return;
+    }
+    setModoImpacto(true);
+    // as linhas sao um estouro breve: reiniciam a cada impacto
+    if (fx) { fx.classList.remove('ativo'); void fx.offsetWidth; fx.classList.add('ativo'); }
+    if (!palco) return;
+    if (palco.classList.contains('camera-impacto')) {
+        // v3.18: rebate — a cada novo acerto fisico a camera afasta
+        // RAPIDO e aproxima de novo (impacto + camera lenta), nao
+        // importa quem acertou quem.
+        palco.classList.add('camera-rapida');
+        palco.classList.remove('camera-impacto');
+        clearTimeout(cameraTimer);
+        cameraTimer = setTimeout(() => {
+            palco.classList.remove('camera-rapida');
+            if (impactoFisicoAtivo) palco.classList.add('camera-impacto');
+        }, 140);
+    } else {
+        palco.classList.add('camera-impacto');
     }
 }
 let oponenteTransformado = false;
@@ -366,6 +389,10 @@ document.getElementById('lista-personagens').addEventListener('click', async (ev
 function iniciarBatalhaLocal() {
     poseImpactoJog = false;
     poseImpactoOpon = false;
+    poseCargaJog = false;
+    poseCargaOpon = false;
+    dissipandoJog = false;
+    dissipandoOpon = false;
     definirCameraImpacto(false);
     mostrarTela('tela-batalha');
     estado = {
@@ -727,7 +754,7 @@ function atualizarStatusUI() {
     if (palcoJog) {
         const posJ = posicaoPalco(estado.meuEstado);
         palcoJog.style.transform = `translate(0px, ${posJ.y}px) rotate(${posJ.r}deg)`;
-        palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50, atingido: poseImpactoJog })}</div>`;
+        palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50, atingido: poseImpactoJog && !poseCargaJog, carregando: poseCargaJog, dissipando: dissipandoJog && !poseCargaJog })}</div>`;
     }
     document.getElementById('info-jogador').innerHTML = `
         <div class="avatar-wrapper"><img id="avatar-jog" class="avatar-lutador" src="${meuPersonagem.imgNormal}" alt="${meuPersonagem.nome}"></div>
@@ -741,7 +768,7 @@ function atualizarStatusUI() {
     if (palcoOp) {
         const posO = posicaoPalco(estado.oponenteEstado);
         palcoOp.style.transform = `translate(0px, ${posO.y}px) rotate(${-posO.r}deg)`;
-        palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50, atingido: poseImpactoOpon })}</div>`;
+        palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50, atingido: poseImpactoOpon && !poseCargaOpon, carregando: poseCargaOpon, dissipando: dissipandoOpon && !poseCargaOpon })}</div>`;
     }
     // v3.17: posicionamento horizontal pelo PAR de estados (a cena tem
     // que mostrar o que a narracao diz: aproximou = colou; distancia =
@@ -1220,6 +1247,20 @@ function aplicarResultadoTurno(movA, movB, resultado) {
     // === v3.13: POSE DE IMPACTO + CAMERA (golpe fisico que conecta) ===
     poseImpactoJog = resultado.danoA > 0;
     poseImpactoOpon = resultado.danoB > 0;
+    // === v3.18: POSE DE CARGA — carregar com sucesso (Ki subiu de
+    // verdade) poe o personagem na pose classica com aura ate o
+    // proximo turno; ao sair, a aura se espalha (dissipando). ===
+    const carregouJog = movA.id === "carregar_ki" && resultado.kiA > 0;
+    const carregouOpon = movB.id === "carregar_ki" && resultado.kiB > 0;
+    dissipandoJog = poseCargaJog && !carregouJog;
+    dissipandoOpon = poseCargaOpon && !carregouOpon;
+    poseCargaJog = carregouJog;
+    poseCargaOpon = carregouOpon;
+    if (dissipandoJog || dissipandoOpon) {
+        // a aura que se espalha fica em cena ~0,65s de verdade,
+        // mesmo que outra renderizacao aconteca no meio
+        setTimeout(() => { dissipandoJog = false; dissipandoOpon = false; atualizarStatusUI(); }, 650);
+    }
     definirCameraImpacto(
         (resultado.danoB > 0 && movA.familia === "Fisico") ||
         (resultado.danoA > 0 && movB.familia === "Fisico")

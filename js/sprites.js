@@ -33,17 +33,48 @@ const SPRITES_IMAGEM = {"goku": 168, "vegeta": 141, "piccolo": 247, "gohan": 157
 // Largura do quadro da pose de impacto de cada personagem (altura 288).
 const SPRITES_HIT = { goku: 171, vegeta: 180, piccolo: 240, gohan: 165, trunks: 163, cell: 160, freeza: 219, buu: 151 };
 
-export function spriteHTML(id, { transformado = false, ferido = false, atingido = false } = {}) {
+// v3.18: pose classica de carregar Ki de cada personagem (largura @288)
+// e a cor da aura de cada um.
+const SPRITES_CARGA = { goku: 196, vegeta: 182, piccolo: 371, gohan: 177, trunks: 173, cell: 236, freeza: 252, buu: 144 };
+const AURA_COR = { goku: "#8fd4ff", vegeta: "#8fd4ff", gohan: "#8fd4ff", trunks: "#8fd4ff", piccolo: "#c9a7ff", cell: "#a4ff9e", freeza: "#e3a7ff", buu: "#ffb3e2" };
+
+function auraHTML(id, dissipando) {
+    const cor = AURA_COR[id] || "#8fd4ff";
+    const fagulhas = [8, 26, 44, 60, 76, 90].map((l, i) =>
+        `<span class="fagulha" style="left:${l}%;animation-delay:${(i * 0.17).toFixed(2)}s;animation-duration:${(0.9 + (i % 3) * 0.22).toFixed(2)}s"></span>`).join("");
+    // v3.18c: linguas de chama INDIVIDUAIS, com vaos entre elas (na
+    // referencia do FighterZ a aura e feita de espigas separadas
+    // subindo, nao um bloco solido). Cada lingua tem altura, inclinacao
+    // e ritmo proprios; o nucleo central e branco quente.
+    const linguas = [
+        [4, 58, -7, "c2", 0.5], [14, 78, -4, "c1", 0.7], [24, 96, -2, "c2", 0.55],
+        [36, 108, 0, "c1", 0.8], [48, 116, 0, "c3", 0.6], [60, 106, 1, "c1", 0.8],
+        [71, 94, 3, "c2", 0.55], [82, 76, 5, "c1", 0.7], [91, 56, 8, "c2", 0.5]
+    ].map(([x, h, incl, cls, op], i) => {
+        const w = 9, base = 120, meio = x + w / 2;
+        return `<path class="chama ${cls}" fill="${cls === "c3" ? "#ffffff" : cor}" opacity="${op}" style="animation-delay:${(-i * 0.13).toFixed(2)}s" d="M${x} ${base} Q ${x + 1} ${base - h * 0.55} ${meio + incl} ${base - h} Q ${x + w - 1} ${base - h * 0.55} ${x + w} ${base} Z"/>`;
+    }).join("");
+    return `<div class="aura-ki${dissipando ? " dissipando" : ""}" style="--aura:${cor}">
+        <svg viewBox="0 0 100 120" preserveAspectRatio="none">${linguas}</svg>${fagulhas}</div>`;
+}
+
+export function spriteHTML(id, { transformado = false, ferido = false, atingido = false, carregando = false, dissipando = false } = {}) {
     if (SPRITES_IMAGEM[id]) {
         const extras = `${transformado ? " ssj" : ""}${ferido ? " ferido" : ""}`;
+        const auraSaindo = dissipando ? auraHTML(id, true) : "";
+        if (carregando && SPRITES_CARGA[id]) {
+            // v3.18: pose classica de carga + aura viva em volta do corpo.
+            const pct = Math.round(SPRITES_CARGA[id] / SPRITES_IMAGEM[id] * 100);
+            return `<div class="sprite-img ${id}${extras}" style="--aura:${AURA_COR[id] || "#8fd4ff"}">${auraHTML(id, false)}<img class="carga-img" style="width: ${pct}%" src="img/sprite-${id}-carga.png" alt=""></div>`;
+        }
         if (atingido && SPRITES_HIT[id]) {
             // v3.13: a pose de impacto SUBSTITUI o sprite (sem overlay) e
             // fica ate o proximo turno. A largura compensa a proporcao da
             // pose para a ALTURA em cena ser a mesma do idle.
             const pct = Math.round(SPRITES_HIT[id] / SPRITES_IMAGEM[id] * 100);
-            return `<div class="sprite-img ${id}${extras}"><img class="hit-solo" style="width: ${pct}%" src="img/sprite-${id}-hit.png" alt=""></div>`;
+            return `<div class="sprite-img ${id}${extras}">${auraSaindo}<img class="hit-solo" style="width: ${pct}%" src="img/sprite-${id}-hit.png" alt=""></div>`;
         }
-        return `<div class="sprite-img ${id}${extras}"><div class="sprite-sheet" style="aspect-ratio: ${SPRITES_IMAGEM[id]} / 288"><img class="sheet-img" data-frames="6" src="img/sprite-${id}-idle-6f.png" alt=""></div></div>`;
+        return `<div class="sprite-img ${id}${extras}">${auraSaindo}<div class="sprite-sheet" style="aspect-ratio: ${SPRITES_IMAGEM[id]} / 288"><img class="sheet-img" data-frames="6" src="img/sprite-${id}-idle-6f.png" alt=""></div></div>`;
     }
     const p = PALETAS[id] || PALETAS.goku;
     const cabelo = transformado && (id === "goku" || id === "vegeta") ? "#ffd83d" : p.cabelo;

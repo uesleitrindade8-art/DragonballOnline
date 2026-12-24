@@ -506,10 +506,8 @@ object-position: top center;
     width: 100%;
     height: clamp(150px, 24vh, 230px);
     flex-shrink: 0;
-    border-radius: 12px;
     overflow: hidden;
     background: linear-gradient(180deg, #7ec8e3 0%, #bfe8f7 45%, #e8d8a8 46%, #c9a86a 100%);
-    border: 2px solid #555;
     display: flex;
     justify-content: space-around;
     align-items: flex-end;
@@ -726,7 +724,7 @@ object-position: top center;
     62% { opacity: 1; }
     100% { opacity: 0; }
 }
-.efeito-impacto .linhas-radiais { position: absolute; inset: -45%; width: 190%; height: 190%; -webkit-mask-image: radial-gradient(ellipse 46% 58% at 50% 50%, transparent 55%, black 82%); mask-image: radial-gradient(ellipse 46% 58% at 50% 50%, transparent 55%, black 82%); }
+.efeito-impacto .linhas-radiais { position: absolute; inset: -45%; width: 190%; height: 190%; }
 /* v3.16: linhas mais finas, pretas e dinamicas, em dois comportamentos:
    pulsantes (crescem/encolhem do centro, rapido) e de disparo (um
    segmento corre pra fora da linha, em loop). */
@@ -741,3 +739,30 @@ object-position: top center;
     to { stroke-dashoffset: 0; opacity: 1; }
 }
 .palco-lutador { position: relative; z-index: 2; }
+
+/* ===== v3.18: moldura da batalha, rebate de camera e carga de Ki ===== */
+/* A moldura recorta o zoom: a cena de impacto vive SO dentro da tela
+   de batalha, nao vaza pelo layout inteiro. */
+.palco-moldura { position: relative; overflow: hidden; border-radius: 12px; border: 2px solid #555; flex-shrink: 0; background: #10131a; }
+.palco-moldura .palco { border: none; border-radius: 0; }
+/* Rebate: afastamento rapido (0,13s) antes de aproximar de novo. */
+.palco.camera-rapida { transition: transform 0.13s ease-in, box-shadow 0.13s ease-in; }
+.sprite-img { position: relative; }
+.sprite-img .sprite-sheet { position: relative; z-index: 1; }
+/* Pose de carga: vibracao de poder + brilho na cor da aura. */
+.carga-img { position: relative; z-index: 1; display: block; margin: 0 auto; animation: tremer-carga 0.16s linear infinite alternate; filter: drop-shadow(0 0 10px var(--aura, #8fd4ff)) drop-shadow(0 6px 4px rgba(0,0,0,0.35)); }
+@keyframes tremer-carga { from { transform: translate(0.7px, -0.5px); } to { transform: translate(-0.7px, 0.5px); } }
+.palco.camera-impacto .carga-img { animation-duration: 0.7s; }
+/* Aura de Ki: chamas tremulando atras do corpo + fagulhas subindo. */
+.aura-ki { position: absolute; inset: -52% -32% -4%; z-index: 0; pointer-events: none; }
+.aura-ki svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.aura-ki .chama { transform-origin: 50% 100%; transform-box: fill-box; animation: chama-flicker 0.5s ease-in-out infinite alternate; }
+.aura-ki .chama.c2 { animation-duration: 0.38s; }
+.aura-ki .chama.c3 { animation-duration: 0.64s; animation-delay: -0.2s; }
+@keyframes chama-flicker { from { transform: scaleY(0.9) skewX(-2.5deg); } to { transform: scaleY(1.12) skewX(2.5deg); } }
+.palco.camera-impacto .aura-ki .chama { animation-duration: 1.7s; }
+.aura-ki .fagulha { position: absolute; bottom: 14%; width: 5px; height: 5px; border-radius: 50%; background: var(--aura); box-shadow: 0 0 7px var(--aura); opacity: 0; animation-name: subir-fagulha; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes subir-fagulha { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-88px) scale(0.35); opacity: 0; } }
+/* Ao resolver o turno, a aura se espalha em volta e some, fluida. */
+.aura-ki.dissipando { animation: aura-espalhar 0.55s ease-out forwards; }
+@keyframes aura-espalhar { to { transform: scale(1.5, 1.22); opacity: 0; filter: blur(3px); } }
