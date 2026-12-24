@@ -3,7 +3,7 @@ import { PERSONAGENS } from './data.js';
 import { mostrarTela, renderizarPersonagens } from './ui.js';
 import { resolverTurno, resolverClash } from './engine.js';
 import { firebaseConfig } from './firebase-config.js';
-import { spriteHTML, classeVisual, posicaoPalco, iniciarAnimacaoSprites, setModoImpacto } from './sprites.js';
+import { spriteHTML, classeVisual, posicaoPalco, iniciarAnimacaoSprites, setModoImpacto, meioGapPar } from './sprites.js';
 
 iniciarAnimacaoSprites();
 import { tocarSom, alternarSom } from './audio.js';
@@ -726,7 +726,7 @@ function atualizarStatusUI() {
     const palcoJog = document.getElementById('palco-jogador');
     if (palcoJog) {
         const posJ = posicaoPalco(estado.meuEstado);
-        palcoJog.style.transform = `translate(${posJ.x}px, ${posJ.y}px) rotate(${posJ.r}deg)`;
+        palcoJog.style.transform = `translate(0px, ${posJ.y}px) rotate(${posJ.r}deg)`;
         palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50, atingido: poseImpactoJog })}</div>`;
     }
     document.getElementById('info-jogador').innerHTML = `
@@ -740,8 +740,26 @@ function atualizarStatusUI() {
     const palcoOp = document.getElementById('palco-oponente');
     if (palcoOp) {
         const posO = posicaoPalco(estado.oponenteEstado);
-        palcoOp.style.transform = `translate(${-posO.x}px, ${posO.y}px) rotate(${-posO.r}deg)`;
+        palcoOp.style.transform = `translate(0px, ${posO.y}px) rotate(${-posO.r}deg)`;
         palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50, atingido: poseImpactoOpon })}</div>`;
+    }
+    // v3.17: posicionamento horizontal pelo PAR de estados (a cena tem
+    // que mostrar o que a narracao diz: aproximou = colou; distancia =
+    // longe de verdade). O impacto fisico (abaixo) sobrescreve.
+    {
+        const palcoEl = document.getElementById('palco');
+        const pj = document.getElementById('palco-jogador');
+        const po = document.getElementById('palco-oponente');
+        if (palcoEl && pj && po) {
+            const w = palcoEl.clientWidth;
+            const metade = meioGapPar(estado.meuEstado, estado.oponenteEstado, w);
+            const centroJ = pj.offsetLeft + pj.offsetWidth / 2;
+            const centroO = po.offsetLeft + po.offsetWidth / 2;
+            const posJ = posicaoPalco(estado.meuEstado);
+            const posO = posicaoPalco(estado.oponenteEstado);
+            pj.style.transform = `translate(${Math.round(w / 2 - metade - centroJ)}px, ${posJ.y}px) rotate(${posJ.r}deg)`;
+            po.style.transform = `translate(${Math.round(w / 2 + metade - centroO)}px, ${posO.y}px) rotate(${-posO.r}deg)`;
+        }
     }
     // v3.14: no impacto fisico os dois estao corpo a corpo — o palco
     // ignora os offsets de estado e gruda os lutadores no centro,

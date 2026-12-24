@@ -130,3 +130,22 @@ export function iniciarAnimacaoSprites() {
         });
     }, 300);
 }
+
+// v3.17: meio-gap (distancia do centro ate cada lutador) conforme o PAR
+// de estados. Quem manda e a leitura da cena: estados de Distancia
+// separam de verdade; estados corpo a corpo aproximam de verdade.
+// (Antes os offsets eram de 14-64px num palco de ~700px: o jogo dizia
+// "colou no oponente" e o palco mostrava os dois nas pontas.)
+const ESTADOS_LONGE = ["Distancia", "CambaleandoDist", "OfensivaDist"];
+export function meioGapPar(estadoA, estadoB, larguraPalco) {
+    if (ESTADOS_LONGE.includes(estadoA) || ESTADOS_LONGE.includes(estadoB)) {
+        return Math.max(120, Math.round(larguraPalco * 0.31));
+    }
+    let metade = 80;
+    if (estadoA === "Perseguicao" || estadoB === "Perseguicao") metade = 66;
+    if (estadoA === "FinalizarCombo" || estadoB === "FinalizarCombo") metade = 62;
+    if (estadoA === "Ofensiva" || estadoB === "Ofensiva") metade -= 16;
+    if (estadoA === "Cambaleando" || estadoB === "Cambaleando") metade += 14;
+    if (estadoA === "SofrendoCombo" || estadoB === "SofrendoCombo") metade -= 6;
+    return metade;
+}

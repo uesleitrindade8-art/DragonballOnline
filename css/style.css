@@ -726,7 +726,7 @@ object-position: top center;
     62% { opacity: 1; }
     100% { opacity: 0; }
 }
-.efeito-impacto .linhas-radiais { position: absolute; inset: -45%; width: 190%; height: 190%; }
+.efeito-impacto .linhas-radiais { position: absolute; inset: -45%; width: 190%; height: 190%; -webkit-mask-image: radial-gradient(ellipse 46% 58% at 50% 50%, transparent 55%, black 82%); mask-image: radial-gradient(ellipse 46% 58% at 50% 50%, transparent 55%, black 82%); }
 /* v3.16: linhas mais finas, pretas e dinamicas, em dois comportamentos:
    pulsantes (crescem/encolhem do centro, rapido) e de disparo (um
    segmento corre pra fora da linha, em loop). */
