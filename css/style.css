@@ -660,15 +660,7 @@ object-position: top center;
 /* ===== v3.7: sprite em imagem (pixel art animado por folha de frames) ===== */
 .sprite-wrap .sprite-img { width: 44px; margin: 0 auto; filter: drop-shadow(0 6px 4px rgba(0,0,0,0.35)); }
 .sprite-sheet { width: 100%; aspect-ratio: 168 / 288; overflow: hidden; }
-.sheet-img { width: 600%; max-width: none; height: 100%; display: block; image-rendering: pixelated; animation: sheetplay 1.8s linear infinite; }
-@keyframes sheetplay {
-    0%, 16.5% { transform: translateX(0); }
-    16.7%, 33.2% { transform: translateX(-16.666%); }
-    33.4%, 49.9% { transform: translateX(-33.333%); }
-    50%, 66.5% { transform: translateX(-50%); }
-    66.7%, 83.2% { transform: translateX(-66.666%); }
-    83.4%, 100% { transform: translateX(-83.333%); }
-}
+.sheet-img { width: 600%; max-width: none; height: 100%; display: block; image-rendering: pixelated; }
 .sprite-img.ssj .sheet-img { filter: sepia(1) saturate(3.2) hue-rotate(2deg) brightness(1.12); }
 .sprite-img.ferido .sheet-img { filter: brightness(0.9); }
 .sprite-flip .sprite-img { transform: scaleX(-1); }

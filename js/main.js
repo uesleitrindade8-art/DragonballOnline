@@ -3,7 +3,9 @@ import { PERSONAGENS } from './data.js';
 import { mostrarTela, renderizarPersonagens } from './ui.js';
 import { resolverTurno, resolverClash } from './engine.js';
 import { firebaseConfig } from './firebase-config.js';
-import { spriteHTML, classeVisual, posicaoPalco } from './sprites.js';
+import { spriteHTML, classeVisual, posicaoPalco, iniciarAnimacaoSprites } from './sprites.js';
+
+iniciarAnimacaoSprites();
 import { tocarSom, alternarSom } from './audio.js';
 
 // Inicializar Firebase

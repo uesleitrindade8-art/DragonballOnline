@@ -33,7 +33,7 @@ const SPRITES_IMAGEM = { goku: "goku-idle" };
 export function spriteHTML(id, { transformado = false, ferido = false } = {}) {
     if (SPRITES_IMAGEM[id]) {
         const extras = `${transformado ? " ssj" : ""}${ferido ? " ferido" : ""}`;
-        return `<div class="sprite-img${extras}"><div class="sprite-sheet"><img class="sheet-img ${SPRITES_IMAGEM[id]}" src="img/sprite-goku-idle.png" alt=""></div></div>`;
+        return `<div class="sprite-img${extras}"><div class="sprite-sheet"><img class="sheet-img ${SPRITES_IMAGEM[id]}" data-frames="6" src="img/sprite-goku-idle-6f.png" alt=""></div></div>`;
     }
     const p = PALETAS[id] || PALETAS.goku;
     const cabelo = transformado && (id === "goku" || id === "vegeta") ? "#ffd83d" : p.cabelo;
@@ -95,4 +95,20 @@ export function posicaoPalco(estado) {
     };
     const [x, y, r] = mapa[estado] || [0, 0, 0];
     return { x, y, r };
+}
+
+// Animacao das folhas de sprite via JS (v3.10): o deslocamento e calculado
+// em pixels a partir da largura real do quadro — impossivel desalinhar,
+// ao contrario das tecnicas de %/steps que quebraram nas v3.7-v3.9.
+let _frameSprite = 0;
+export function iniciarAnimacaoSprites() {
+    if (window.__animSprites) return;
+    window.__animSprites = setInterval(() => {
+        _frameSprite++;
+        document.querySelectorAll('.sheet-img').forEach(img => {
+            const total = parseInt(img.dataset.frames || '6', 10);
+            const quadro = img.parentElement ? img.parentElement.clientWidth : 0;
+            if (quadro > 0) img.style.transform = `translateX(${(-(_frameSprite % total)) * quadro}px)`;
+        });
+    }, 300);
 }
