@@ -1,0 +1,78 @@
+// js/sprites.js — v2: sprites simples em SVG, gerados por codigo.
+// Um corpo base para todos; cada personagem muda paleta, cabelo e detalhes.
+// Os estados visuais (cambaleando, atordoado, lancado, carregando...) sao
+// classes CSS aplicadas pelo main.js conforme o estado da batalha.
+
+const PALETAS = {
+    goku:    { pele: "#f2c49b", cabelo: "#1b1b1b", roupa: "#f58220", roupa2: "#2456c8", faixa: "#2456c8", bota: "#2456c8", detalhe: null },
+    vegeta:  { pele: "#f2c49b", cabelo: "#1b1b1b", roupa: "#2456c8", roupa2: "#f5f5f5", faixa: "#e8b93c", bota: "#f5f5f5", detalhe: "armadura" },
+    piccolo: { pele: "#79c14f", cabelo: "#f5f5f5", roupa: "#6a3fb5", roupa2: "#6a3fb5", faixa: "#3f7fd1", bota: "#7a4a21", detalhe: "antenas" },
+    freeza:  { pele: "#e8e4f2", cabelo: "#7a4fa3", roupa: "#e8e4f2", roupa2: "#7a4fa3", faixa: "#7a4fa3", bota: "#7a4fa3", detalhe: "cauda" }
+};
+
+function cabeloSVG(id, cor) {
+    if (id === "goku") return `<polygon points="38,34 30,8 44,22 48,2 56,20 66,4 68,24 80,12 76,36 66,26 54,30 44,28" fill="${cor}"/>`;
+    if (id === "vegeta") return `<polygon points="40,32 44,4 54,18 60,0 66,18 74,6 76,34 64,24 52,26 44,26" fill="${cor}"/>`;
+    if (id === "piccolo") return `<path d="M36 30 Q60 6 84 30 L84 22 Q60 -2 36 22 Z" fill="#f5f5f5"/><circle cx="60" cy="14" r="5" fill="#e05575"/><path d="M48 22 q-4 -12 -8 -14 M72 22 q4 -12 8 -14" stroke="#79c14f" stroke-width="3" fill="none"/>`;
+    if (id === "freeza") return `<ellipse cx="60" cy="24" rx="17" ry="13" fill="#7a4fa3" opacity="0.85"/>`;
+    return "";
+}
+
+export function spriteHTML(id, { transformado = false, ferido = false } = {}) {
+    const p = PALETAS[id] || PALETAS.goku;
+    const cabelo = transformado && (id === "goku" || id === "vegeta") ? "#ffd83d" : p.cabelo;
+    const olho = ferido ? "M46 44 l8 3 M74 44 l-8 3" : "";
+    return `
+<svg class="sprite-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-label="${id}">
+  ${p.detalhe === "cauda" ? '<path d="M84 108 q26 10 18 30 q-3 8 -10 6 q8 -16 -8 -24 Z" fill="#e8e4f2"/>' : ""}
+  <polygon points="46,96 38,138 52,138 58,104" fill="${p.roupa}"/>
+  <polygon points="74,96 82,138 68,138 62,104" fill="${p.roupa}"/>
+  <rect x="34" y="132" width="20" height="8" rx="3" fill="${p.bota}"/>
+  <rect x="66" y="132" width="20" height="8" rx="3" fill="${p.bota}"/>
+  <rect x="40" y="58" width="40" height="42" rx="8" fill="${p.roupa}"/>
+  <rect x="40" y="80" width="40" height="7" fill="${p.faixa}"/>
+  ${p.detalhe === "armadura" ? '<path d="M40 58 h40 v16 q-20 10 -40 0 Z" fill="#f5f5f5" stroke="#e8b93c" stroke-width="2"/>' : ""}
+  ${id === "piccolo" ? '<rect x="40" y="58" width="40" height="10" fill="#e88ca0" opacity="0.8"/>' : ""}
+  <polygon points="40,64 22,84 30,90 44,76" fill="${p.pele}"/>
+  <polygon points="80,64 98,84 90,90 76,76" fill="${p.pele}"/>
+  <circle cx="26" cy="88" r="6" fill="${p.pele}"/>
+  <circle cx="94" cy="88" r="6" fill="${p.pele}"/>
+  ${id === "piccolo" ? '<polygon points="38,34 28,26 40,44 Z" fill="#79c14f"/><polygon points="82,34 92,26 80,44 Z" fill="#79c14f"/>' : ""}
+  <circle cx="60" cy="40" r="17" fill="${p.pele}"/>
+  ${cabeloSVG(id, cabelo)}
+  <circle cx="53" cy="42" r="2.4" fill="#1b1b1b"/>
+  <circle cx="67" cy="42" r="2.4" fill="#1b1b1b"/>
+  ${olho ? `<path d="${olho}" stroke="#1b1b1b" stroke-width="1.6"/>` : ""}
+  <path d="M54 52 q6 3 12 0" stroke="#1b1b1b" stroke-width="1.8" fill="none"/>
+  ${ferido ? '<path d="M44 34 l7 5 M76 34 l-7 5" stroke="#c0392b" stroke-width="1.6"/>' : ""}
+</svg>`;
+}
+
+// Classe visual a partir do estado logico do lutador
+export function classeVisual(estado, { preparando = false, transformado = false } = {}) {
+    if (preparando) return "visual-carregando";
+    if (transformado) return "visual-ssj";
+    switch (estado) {
+        case "Cambaleando": case "CambaleandoDist": return "visual-cambaleando";
+        case "Atordoado": return "visual-atordoado";
+        case "Voando": case "AereoVoando": return "visual-lancado";
+        case "Perseguicao": case "AereoPerseguicao": return "visual-perseguindo";
+        case "SofrendoCombo": return "visual-cambaleando";
+        case "FinalizarCombo": case "Ofensiva": case "OfensivaDist": return "visual-ofensiva";
+        default: return "visual-idle";
+    }
+}
+
+// Posicao no palco a partir do estado (x espelhado para o oponente no main)
+export function posicaoPalco(estado) {
+    const mapa = {
+        "Neutro": [0, 0, 0], "Ofensiva": [26, 0, 0], "OfensivaDist": [10, 0, 0],
+        "Cambaleando": [-14, 0, -7], "CambaleandoDist": [-30, 0, -5],
+        "Distancia": [-64, 0, 0], "Perseguicao": [54, -14, 6], "Voando": [96, -34, 22],
+        "Aereo": [0, -52, 0], "AereoSolo": [0, -52, 0], "SoloAereo": [0, 0, 0],
+        "AereoPerseguicao": [54, -60, 6], "AereoVoando": [96, -70, 22],
+        "Atordoado": [-8, 4, -4], "FinalizarCombo": [40, 0, 0], "SofrendoCombo": [-24, 0, -10]
+    };
+    const [x, y, r] = mapa[estado] || [0, 0, 0];
+    return { x, y, r };
+}
