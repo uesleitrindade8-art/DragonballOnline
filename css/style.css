@@ -674,3 +674,23 @@ object-position: top center;
 .visual-lancado .sprite-img { filter: blur(0.6px) drop-shadow(0 10px 6px rgba(0,0,0,0.4)); }
 .visual-perseguindo .sprite-img { filter: drop-shadow(0 8px 5px rgba(0,0,0,0.4)); }
 @media (max-width: 600px) { .sprite-wrap .sprite-img { width: 38px; } }
+
+/* ===== v3.11: largura de palco por personagem (mesma altura p/ todos) ===== */
+.sprite-img.goku { width: 44px; }
+.sprite-img.vegeta { width: 37px; }
+.sprite-img.piccolo { width: 64px; }
+.sprite-img.gohan { width: 41px; }
+.sprite-img.trunks { width: 45px; }
+.sprite-img.cell { width: 43px; }
+.sprite-img.freeza { width: 51px; }
+.sprite-img.buu { width: 41px; }
+@media (max-width: 600px) {
+    .sprite-img.goku { width: 37px; }
+    .sprite-img.vegeta { width: 31px; }
+    .sprite-img.piccolo { width: 55px; }
+    .sprite-img.gohan { width: 35px; }
+    .sprite-img.trunks { width: 38px; }
+    .sprite-img.cell { width: 37px; }
+    .sprite-img.freeza { width: 43px; }
+    .sprite-img.buu { width: 35px; }
+}

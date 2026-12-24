@@ -26,14 +26,14 @@ function cabeloSVG(id, cor) {
     return "";
 }
 
-// v3.7: personagens com sprite em imagem (pixel art) entram aqui.
-// Os demais continuam no SVG ate ganharem o deles.
-const SPRITES_IMAGEM = { goku: "goku-idle" };
+// v3.7+: personagens com sprite em imagem (pixel art). O mapa guarda a
+// LARGURA do quadro (altura padrao 288) de cada folha idle de 6 frames.
+const SPRITES_IMAGEM = {"goku": 168, "vegeta": 141, "piccolo": 247, "gohan": 157, "trunks": 173, "cell": 166, "freeza": 194, "buu": 158};
 
 export function spriteHTML(id, { transformado = false, ferido = false } = {}) {
     if (SPRITES_IMAGEM[id]) {
         const extras = `${transformado ? " ssj" : ""}${ferido ? " ferido" : ""}`;
-        return `<div class="sprite-img${extras}"><div class="sprite-sheet"><img class="sheet-img ${SPRITES_IMAGEM[id]}" data-frames="6" src="img/sprite-goku-idle-6f.png" alt=""></div></div>`;
+        return `<div class="sprite-img ${id}${extras}"><div class="sprite-sheet" style="aspect-ratio: ${SPRITES_IMAGEM[id]} / 288"><img class="sheet-img" data-frames="6" src="img/sprite-${id}-idle-6f.png" alt=""></div></div>`;
     }
     const p = PALETAS[id] || PALETAS.goku;
     const cabelo = transformado && (id === "goku" || id === "vegeta") ? "#ffd83d" : p.cabelo;
