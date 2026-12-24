@@ -727,11 +727,17 @@ object-position: top center;
     100% { opacity: 0; }
 }
 .efeito-impacto .linhas-radiais { position: absolute; inset: -45%; width: 190%; height: 190%; }
-/* Cada linha pulsa a partir do centro, com ritmo proprio: a energia
-   irradia e cintila como nas linhas de manga animadas. */
+/* v3.16: linhas mais finas, pretas e dinamicas, em dois comportamentos:
+   pulsantes (crescem/encolhem do centro, rapido) e de disparo (um
+   segmento corre pra fora da linha, em loop). */
 .efeito-impacto .rl { transform-origin: 400px 150px; transform-box: view-box; animation-name: pulso-linha; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
 @keyframes pulso-linha {
-    from { transform: scale(0.78); opacity: 0.25; }
-    to { transform: scale(1.08); opacity: 0.95; }
+    from { transform: scale(0.6); opacity: 0.55; }
+    to { transform: scale(1.16); opacity: 1; }
+}
+.efeito-impacto .rl2 { stroke-dasharray: 32 68; animation-name: disparo-linha; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes disparo-linha {
+    from { stroke-dashoffset: 100; opacity: 1; }
+    to { stroke-dashoffset: 0; opacity: 1; }
 }
 .palco-lutador { position: relative; z-index: 2; }
