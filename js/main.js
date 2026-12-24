@@ -402,6 +402,7 @@ function iniciarTurno() {
         atualizarArena(`Você está disparando o ${meuEspecialPendente.nome}...`);
         document.getElementById('menu-acoes').innerHTML = '<p style="grid-column: span 2; text-align: center;">DISPARANDO!</p>';
         clearInterval(timerTurno);
+        esconderRelogio();
         setTimeout(() => {
             if (isModoBot) {
                 resolverTurnoAtual(montarDisparo(meuEspecialPendente), 0, null, null);
@@ -420,7 +421,7 @@ function iniciarTurno() {
             const btn = document.createElement('button');
             btn.className = 'btn-acao btn-cor-verde';
             btn.style.gridColumn = 'span 2';
-            btn.innerText = `🌟 Lançar Genki Dama (50 Ki) 🌟`;
+            btn.innerHTML = conteudoBotaoGolpe("Lançar Genki Dama", 40, 50, 'energia');
             btn.onclick = () => escolherMovimento(DISPARAR_GENKI);
 
             if (estado.meuKi < 50) {
@@ -435,6 +436,7 @@ function iniciarTurno() {
             atualizarArena(`Você concentra energia para a Genki Dama... (${turno}/3)`);
             document.getElementById('menu-acoes').innerHTML = `<p style="grid-column: span 2; text-align: center;">CONCENTRANDO ENERGIA... (${turno}/3)</p>`;
             clearInterval(timerTurno);
+            esconderRelogio();
             setTimeout(() => {
                 if (isModoBot) {
                     resolverTurnoAtual(PREPARAR_GENKI, 0, null, null);
@@ -477,6 +479,7 @@ function iniciarTurno() {
         } else if (estado.meuEstado === "SofrendoCombo") {
             document.getElementById('menu-acoes').innerHTML = '<p style="grid-column: span 2; text-align: center; color: #e74c3c; font-weight: bold; font-size: 1.2rem;">APANHANDO...</p>';
             clearInterval(timerTurno);
+            esconderRelogio();
             let dummyMov = { nome: "Apanhando", familia: "Neutro", subTipo: "Neutro", dano: 0, ki: 0, efeito: "ApanharCombo", id: "apanhar_combo" };
             setTimeout(() => {
                 if (isModoBot) {
@@ -497,6 +500,7 @@ function iniciarTurno() {
 
 function fimDeJogo() {
     clearInterval(timerTurno);
+    esconderRelogio();
     document.getElementById('btn-revanche').innerText = 'REMATCH 🔁';
     const venceu = estado.oponenteHP <= 0;
 
@@ -571,29 +575,43 @@ function fimDeJogo() {
     };
 }
 
+// === RELOGIO DO TURNO (v3.1): fixo no centro do palco, nunca some na rolagem ===
+const TIMER_TOTAL = 20;
+const TIMER_CIRC = 2 * Math.PI * 27; // circunferencia do anel (r=27)
+
+function atualizarRelogio() {
+    const numero = document.getElementById('timer-numero');
+    const anel = document.getElementById('timer-progresso');
+    const relogio = document.getElementById('timer-relogio');
+    if (!numero || !anel || !relogio) return;
+    numero.innerText = tempoRestante;
+    const fracao = Math.max(0, tempoRestante / TIMER_TOTAL);
+    anel.style.strokeDashoffset = (TIMER_CIRC * (1 - fracao)).toFixed(1);
+    relogio.classList.toggle('timer-urgente', tempoRestante <= 5);
+}
+
+function mostrarRelogio() {
+    const relogio = document.getElementById('timer-relogio');
+    if (relogio) relogio.style.display = 'flex';
+    atualizarRelogio();
+}
+
+function esconderRelogio() {
+    const relogio = document.getElementById('timer-relogio');
+    if (relogio) relogio.style.display = 'none';
+}
+
 function iniciarTimer() {
     clearInterval(timerTurno);
-    tempoRestante = 20;
-    const menu = document.getElementById('menu-acoes');
-
-    let timerDiv = document.getElementById('timer-escolha');
-    if (!timerDiv) {
-        timerDiv = document.createElement('div');
-        timerDiv.id = 'timer-escolha';
-        timerDiv.style.gridColumn = 'span 2';
-        timerDiv.style.textAlign = 'center';
-        timerDiv.style.color = '#e74c3c';
-        timerDiv.style.fontWeight = 'bold';
-        timerDiv.style.fontSize = '1.2rem';
-        menu.insertBefore(timerDiv, menu.firstChild);
-    }
-    timerDiv.innerText = `⏳ ${tempoRestante}s`;
+    tempoRestante = TIMER_TOTAL;
+    mostrarRelogio();
 
     timerTurno = setInterval(() => {
         tempoRestante--;
-        timerDiv.innerText = `⏳ ${tempoRestante}s`;
+        atualizarRelogio();
         if (tempoRestante <= 0) {
             clearInterval(timerTurno);
+            esconderRelogio();
             jogarAleatorio();
         }
     }, 1000);
@@ -623,7 +641,7 @@ function verificarTransformacao() {
         btn.style.gridColumn = 'span 2';
         btn.style.background = '#f1c40f';
         btn.style.color = '#000';
-        btn.innerText = '⚡ TRANSFORMAR (Super Saiyajin) ⚡';
+        btn.innerHTML = conteudoBotaoGolpe("Transformar — Super Saiyajin", 0, null, 'raio');
         btn.onclick = () => escolherMovimento(TRANSFORMAR_SSJ);
         menu.appendChild(btn);
     }
@@ -689,6 +707,7 @@ function atualizarStatusUI() {
         palcoJog.innerHTML = `<div class="sprite-wrap ${classeVisual(estado.meuEstado, { preparando: meuPreparando, transformado: meuTransformado })} ${classeDanoJog}"><span class="sprite-nome">${meuPersonagem.nome}</span>${spriteHTML(meuPersonagem.id, { transformado: meuTransformado, ferido: estado.meuHP < 50 })}</div>`;
     }
     document.getElementById('info-jogador').innerHTML = `
+        <div class="avatar-wrapper"><img id="avatar-jog" class="avatar-lutador" src="${meuPersonagem.imgNormal}" alt="${meuPersonagem.nome}"></div>
         <div class="status-texto">
             <div class="nome-personagem">${meuPersonagem.nome} ${meuTransformado ? '✨(SSJ)' : ''} (Você) ${meuPreparando ? '⚡' : ''} [${estado.meuEstado}]${stunJogador}</div>
             <div class="barra-container"><div class="barra-titulo"><span>HP</span><span>${estado.meuHP}/100</span></div><div class="barra-fundo"><div class="barra-preenchimento barra-hp" style="width: ${estado.meuHP}%"></div></div></div>
@@ -702,12 +721,35 @@ function atualizarStatusUI() {
         palcoOp.innerHTML = `<div class="sprite-wrap sprite-flip ${classeVisual(estado.oponenteEstado, { preparando: oponentePreparando, transformado: oponenteTransformado })} ${classeDanoOpon}"><span class="sprite-nome">${oponentePersonagem.nome}</span>${spriteHTML(oponentePersonagem.id, { transformado: oponenteTransformado, ferido: estado.oponenteHP < 50 })}</div>`;
     }
     document.getElementById('info-oponente').innerHTML = `
+        <div class="avatar-wrapper direita-avatar"><img id="avatar-opon" class="avatar-lutador" src="${oponentePersonagem.imgNormal}" alt="${oponentePersonagem.nome}"></div>
         <div class="status-texto">
             <div class="nome-personagem">${oponentePersonagem.nome} ${oponenteTransformado ? '✨(SSJ)' : ''} (Oponente) ${oponentePreparando ? '⚡' : ''} [${estado.oponenteEstado}]${stunBot}</div>
             <div class="barra-container"><div class="barra-titulo"><span>HP</span><span>${estado.oponenteHP}/100</span></div><div class="barra-fundo"><div class="barra-preenchimento barra-hp" style="width: ${estado.oponenteHP}%"></div></div></div>
             <div class="barra-container"><div class="barra-titulo"><span>Ki</span><span>${estado.oponenteKi}/100</span></div><div class="barra-fundo"><div class="barra-preenchimento barra-ki" style="width: ${estado.oponenteKi}%"></div></div></div>
         </div>
     `;
+}
+
+// === Botoes estilo jogo (v3.4): icone por tipo + nome limpo + chips de dano/Ki ===
+const ICONES_GOLPE = {
+    punho: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 6 6-1.6-1.5 6.1L24 13l-5.1 2.5 1.5 6.1-6-1.6L12 26l-2.4-6-6 1.6 1.5-6.1L0 13l5.1-2.5L3.6 4.4l6 1.6z" transform="scale(0.92)"/></svg>',
+    energia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.5 4.5l2.8 2.8M16.7 16.7l2.8 2.8M19.5 4.5l-2.8 2.8M7.3 16.7l-2.8 2.8"/></svg>',
+    escudo: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l9 3v6c0 5.5-3.8 10.4-9 12-5.2-1.6-9-6.5-9-12V4z"/><path d="M12 4l6 2v4.2c0 3.9-2.6 7.4-6 8.8-3.4-1.4-6-4.9-6-8.8V6z" fill="rgba(0,0,0,0.35)"/></svg>',
+    raio: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
+    espiral: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4" stroke-linecap="round"/></svg>'
+};
+function iconeDoGolpe(mov) {
+    if (!mov) return 'espiral';
+    if (mov.efeito === 'Carregar') return 'raio';
+    if (mov.familia === 'Fisico') return 'punho';
+    if (mov.familia === 'Ki') return 'energia';
+    if (mov.familia === 'Defesa') return 'escudo';
+    return 'espiral';
+}
+function conteudoBotaoGolpe(nome, dano, ki, icone) {
+    const chipDano = dano > 0 ? `<span class="stat-dano">💥 ${dano} DANO</span>` : '';
+    const chipKi = (ki !== null && ki !== undefined) ? `<span class="stat-ki">💧 ${ki} KI</span>` : '';
+    return `<span class="btn-icone">${ICONES_GOLPE[icone] || ICONES_GOLPE.espiral}</span><span class="btn-texto"><span class="btn-nome">${nome}</span><span class="btn-stats">${chipDano}${chipKi}</span></span>`;
 }
 
 function renderizarBotoes() {
@@ -731,7 +773,7 @@ function renderizarBotoes() {
     movimentosDisponiveis.forEach(mov => {
         const btn = document.createElement('button');
         btn.className = `btn-acao btn-cor-${mov.subTipo.toLowerCase()}`;
-        btn.innerText = `${mov.nome} (${mov.familia}/${mov.subTipo})${mov.dano > 0 ? ` - ${mov.dano} dano` : ''} - ${mov.ki} Ki`;
+        btn.innerHTML = conteudoBotaoGolpe(mov.nome, mov.dano, mov.ki, iconeDoGolpe(mov));
         if (estado.meuKi < mov.ki) {
             btn.disabled = true;
             btn.style.opacity = 0.5;
@@ -745,6 +787,7 @@ function renderizarBotoes() {
 function escolherMovimento(mov) {
     if (mov.efeito === "Carregar") tocarSom('carregar');
     clearInterval(timerTurno);
+    esconderRelogio();
     document.querySelectorAll('.btn-acao').forEach(b => {
         b.disabled = true;
         b.style.opacity = '0.5';

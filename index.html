@@ -11,7 +11,7 @@
         <!-- Tela Inicial -->
         <section id="tela-inicial" class="tela ativa">
             <h1>ARENA TENKAICHI</h1>
-            <p style="color:#888; margin-top:4px;">Versão 3.0</p>
+            <p style="color:#888; margin-top:4px;">Versão 3.4</p>
             
             <div id="menu-botoes" class="menu-botoes">
                 <button id="btn-criar-sala">Criar Sala</button>
@@ -117,6 +117,16 @@
                 <div id="palco" class="palco">
                     <div id="palco-jogador" class="palco-lutador"></div>
                     <div id="palco-oponente" class="palco-lutador palco-oponente"></div>
+                    <div id="timer-relogio" class="timer-relogio" style="display: none;">
+                        <svg class="timer-anel" viewBox="0 0 64 64">
+                            <circle class="timer-trilha" cx="32" cy="32" r="27"></circle>
+                            <circle id="timer-progresso" class="timer-progresso" cx="32" cy="32" r="27"></circle>
+                        </svg>
+                        <div class="timer-centro">
+                            <span class="timer-icone">🕐</span>
+                            <span id="timer-numero">20</span>
+                        </div>
+                    </div>
                 </div>
                 <button id="btn-som" style="background: transparent; border: 1px solid #888; color: #ccc; font-size: 0.9rem; padding: 6px 14px; align-self: flex-end;">🔊 Som: ligado</button>
                 <div id="area-gifs" class="area-gifs">

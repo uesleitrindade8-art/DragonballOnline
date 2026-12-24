@@ -83,12 +83,15 @@ button {
     padding: 15px;
     font-size: 1.2rem;
     font-weight: bold;
-    background-color: #ffcc00;
+    background: linear-gradient(180deg, #ffe066, #ffcc00 55%, #ddaa00);
     color: #1a1a1a;
     border: none;
-    border-radius: 5px;
+    border-radius: 8px;
     cursor: pointer;
     transition: 0.2s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(0,0,0,0.18), 0 3px 8px rgba(0,0,0,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 button:hover {
@@ -175,20 +178,35 @@ input {
 
 /* Wrapper para permitir virar a imagem sem quebrar o efeito de tremor */
 .avatar-wrapper {
-width: 80px;
-height: 80px;
+width: 62px;
+height: 62px;
 display: flex;
 align-items: center;
 justify-content: center;
 flex-shrink: 0;
+border: 2px solid #ffcc00;
+border-radius: 10px;
+overflow: hidden;
+background: #000;
+box-shadow: 0 2px 8px rgba(0,0,0,0.5);
 }
 .direita-avatar { transform: scaleX(-1); }
 
 .avatar-lutador {
 width: 100%;
 height: 100%;
-object-fit: contain;
-filter: drop-shadow(2px 2px 2px #000);
+object-fit: cover;
+object-position: top center;
+}
+.perfil-card {
+    width: 112px;
+    height: 132px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 8px;
+    border: 2px solid #ffcc00;
+    background: #000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
 }
 
 /* Efeito de Dano: 3 Piscadas Vermelhas + Tremor */
@@ -316,20 +334,31 @@ filter: drop-shadow(2px 2px 2px #000);
 }
 
 .btn-acao {
-    background: #333;
+    position: relative;
     color: #fff;
-    border: 1px solid #ffcc00;
-    padding: 10px;
-    border-radius: 5px;
+    border: 2px solid rgba(255,255,255,0.35);
+    padding: 12px 10px;
+    border-radius: 10px;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
     cursor: pointer;
     font-size: 0.9rem;
-    transition: 0.2s;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.75);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -4px 0 rgba(0,0,0,0.35);
+    transition: transform 0.12s, filter 0.12s;
 }
 
-.btn-acao:hover {
-    background: #ffcc00;
-    color: #000;
-    transform: scale(1.02);
+.btn-acao:hover:not(:disabled) {
+    filter: brightness(1.18);
+    transform: translateY(-1px) scale(1.02);
+}
+.btn-acao:active:not(:disabled) {
+    transform: translateY(1px) scale(0.99);
+}
+.btn-acao:disabled {
+    filter: grayscale(0.55) brightness(0.55);
 }
 
 /* === Tela de Fim de Jogo === */
@@ -449,36 +478,27 @@ filter: drop-shadow(2px 2px 2px #000);
     0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
     50% { opacity: 0.7; transform: translateX(-50%) scale(1.05); }
 }
-/* Cores dos Sub-tipos */
+/* Cores dos Sub-tipos — gradientes de energia */
 .btn-cor-azul {
-    background: #2980b9;
+    background: linear-gradient(180deg, #45aaf2, #1663a8 55%, #0c4070);
+    border-color: #7fd0ff;
     color: #fff;
-    border: 1px solid #3498db;
 }
-.btn-cor-azul:hover { background: #3498db; color: #fff; }
-
 .btn-cor-vermelho {
-    background: #c0392b;
+    background: linear-gradient(180deg, #f0563f, #c22e1f 55%, #871d12);
+    border-color: #ff9a86;
     color: #fff;
-    border: 1px solid #e74c3c;
 }
-.btn-cor-vermelho:hover { background: #e74c3c; color: #fff; }
-
 .btn-cor-verde {
-    background: #27ae60;
+    background: linear-gradient(180deg, #43d17c, #1f9d55 55%, #126b38);
+    border-color: #8ff0b3;
     color: #fff;
-    border: 1px solid #2ecc71;
 }
-.btn-cor-verde:hover { background: #2ecc71; color: #fff; }
-
 .btn-cor-neutro {
-    background: #f1c40f; /* Amarelo */
-    color: #000; /* Texto preto para contraste */
-    border: 1px solid #f39c12;
-}
-.btn-cor-neutro:hover { 
-    background: #f39c12; 
-    color: #000; 
+    background: linear-gradient(180deg, #ffd94d, #f0b90c 55%, #c78f06);
+    border-color: #ffe98a;
+    color: #241a00;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.35);
 }
 /* ===== v2: Palco e Sprites ===== */
 .palco {
@@ -537,4 +557,98 @@ filter: drop-shadow(2px 2px 2px #000);
     .log-narracao { height: 60px; }
     .area-gifs { min-height: 40px; font-size: 1rem; }
     .btn-acao { padding: 8px; }
+}
+
+/* ===== v3.1: Relogio do turno — fixo no centro do palco ===== */
+.timer-relogio {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 62px;
+    height: 62px;
+    z-index: 6;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #3d3d3d, #141414 70%);
+    border: 2px solid #ffcc00;
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.55), inset 0 0 10px rgba(0,0,0,0.8);
+}
+.timer-anel {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    transform: rotate(-90deg);
+}
+.timer-trilha { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 4; }
+.timer-progresso {
+    fill: none;
+    stroke: #ffcc00;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 169.6;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.95s linear, stroke 0.3s;
+}
+.timer-centro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    color: #fff;
+}
+.timer-icone { font-size: 0.62rem; filter: grayscale(0.2); }
+#timer-numero { font-size: 1.35rem; font-weight: 800; color: #ffcc00; text-shadow: 0 2px 3px #000; }
+.timer-relogio.timer-urgente { border-color: #e74c3c; animation: pulsar-relogio 0.5s ease-in-out infinite alternate; }
+.timer-relogio.timer-urgente .timer-progresso { stroke: #e74c3c; }
+.timer-relogio.timer-urgente #timer-numero { color: #e74c3c; }
+@keyframes pulsar-relogio {
+    from { transform: translateX(-50%) scale(1); box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 0 rgba(231,76,60,0); }
+    to { transform: translateX(-50%) scale(1.09); box-shadow: 0 4px 14px rgba(0,0,0,0.55), 0 0 18px rgba(231,76,60,0.85); }
+}
+@media (max-width: 600px) {
+    .timer-relogio { width: 52px; height: 52px; top: 6px; }
+    #timer-numero { font-size: 1.1rem; }
+}
+
+/* ===== v3.4: conteudo interno dos botoes (icone + nome + chips) ===== */
+.btn-acao {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+.btn-icone {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 8px;
+    color: #fff;
+    box-shadow: inset 0 0 10px rgba(255,255,255,0.18);
+}
+.btn-icone svg { width: 24px; height: 24px; }
+.btn-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.btn-nome { font-size: 0.92rem; line-height: 1.12; }
+.btn-stats { display: flex; gap: 9px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.3px; }
+.stat-dano { color: #ffb03a; }
+.stat-ki { color: #6fd3ff; }
+.btn-cor-neutro .btn-icone { color: #241a00; border-color: rgba(0,0,0,0.35); }
+.btn-cor-neutro .stat-dano { color: #9a4a00; }
+.btn-cor-neutro .stat-ki { color: #0b5f8a; }
+@media (max-width: 600px) {
+    .btn-icone { width: 34px; height: 34px; }
+    .btn-icone svg { width: 20px; height: 20px; }
+    .btn-nome { font-size: 0.84rem; }
 }

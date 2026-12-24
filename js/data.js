@@ -56,74 +56,74 @@ function movesPara(assinaturaId) {
     return sig ? [...base, sig] : base;
 }
 
-const IMG_GOKU_NORMAL = "https://z-cdn-media.chatglm.cn/files/845f2650-707e-4636-90a8-b09af79b0332.png?auth_key=1891319084-7c512ca0de3d439da5299c74330b33e6-0-ae16b4088e4f8fba6b4ce0ef72696ce2";
-const IMG_GOKU_FERIDO = "https://z-cdn-media.chatglm.cn/files/3c8b118d-0231-4a9e-8f54-0f65677b270d.png?auth_key=1891319084-d9900afedcdb45578981dde41e15840a-0-f1e1f8c78ef82c16d33c62072cd8922b";
-const IMG_GOKU_SSJ = "https://z-cdn-media.chatglm.cn/files/f5e93aeb-86e8-4e0e-a833-af835fd834a9.png?auth_key=1891319699-716c3984dd8348b6ab20458fe44ff97e-0-fe020c2fb98d19e199d401afc481291a";
+// v3.2: retratos locais gerados no estilo do anime (pasta img/).
+// Variacoes de estado (ferido/SSJ) virao depois; por ora o mesmo retrato.
+const imgPerfil = id => `img/perfil-${id}.png`;
 
 export const PERSONAGENS = {
     goku: {
         id: "goku",
         nome: "Goku",
         passiva: "Zenkai: +20% de dano com HP < 30%",
-        imgNormal: IMG_GOKU_NORMAL,
-        imgFerido: IMG_GOKU_FERIDO,
-        imgSSJ: IMG_GOKU_SSJ,
+        imgNormal: imgPerfil("goku"),
+        imgFerido: imgPerfil("goku"),
+        imgSSJ: imgPerfil("goku"),
         movimentos: movesPara(null)
     },
     vegeta: {
         id: "vegeta",
         nome: "Vegeta",
         passiva: "Orgulho: ganha o dobro de Ki ao apanhar",
-        imgNormal: IMG_GOKU_NORMAL, // Placeholder
-        imgFerido: IMG_GOKU_FERIDO,
+        imgNormal: imgPerfil("vegeta"), // Placeholder
+        imgFerido: imgPerfil("vegeta"),
         movimentos: movesPara("galick_ho")
     },
     piccolo: {
         id: "piccolo",
         nome: "Piccolo",
         passiva: "Regeneração: +3 HP por rodada vencida",
-        imgNormal: IMG_GOKU_NORMAL,
-        imgFerido: IMG_GOKU_FERIDO,
+        imgNormal: imgPerfil("piccolo"),
+        imgFerido: imgPerfil("piccolo"),
         movimentos: movesPara("makankosappo")
     },
     freeza: {
         id: "freeza",
         nome: "Freeza",
         passiva: "Sobrevivência: aguenta 1 golpe fatal com 1 HP (1x por partida)",
-        imgNormal: IMG_GOKU_NORMAL,
-        imgFerido: IMG_GOKU_FERIDO,
+        imgNormal: imgPerfil("freeza"),
+        imgFerido: imgPerfil("freeza"),
         movimentos: movesPara("death_beam")
     },
     gohan: {
         id: "gohan",
         nome: "Gohan",
         passiva: "Potencial Oculto: +15% de dano com HP < 40%",
-        imgNormal: IMG_GOKU_NORMAL,
-        imgFerido: IMG_GOKU_FERIDO,
+        imgNormal: imgPerfil("gohan"),
+        imgFerido: imgPerfil("gohan"),
         movimentos: movesPara("masenko")
     },
     trunks: {
         id: "trunks",
         nome: "Trunks",
         passiva: "Lâmina: golpes Físicos causam +3 de dano",
-        imgNormal: IMG_GOKU_NORMAL,
-        imgFerido: IMG_GOKU_FERIDO,
+        imgNormal: imgPerfil("trunks"),
+        imgFerido: imgPerfil("trunks"),
         movimentos: movesPara("burning_attack")
     },
     cell: {
         id: "cell",
         nome: "Cell",
         passiva: "Regeneração Perfeita: +3 HP no turno em que não sofre dano",
-        imgNormal: IMG_GOKU_NORMAL,
-        imgFerido: IMG_GOKU_FERIDO,
+        imgNormal: imgPerfil("cell"),
+        imgFerido: imgPerfil("cell"),
         movimentos: movesPara("kamehameha")
     },
     buu: {
         id: "buu",
         nome: "Majin Buu",
         passiva: "Corpo Elástico: recebe -20% de dano de golpes Físicos",
-        imgNormal: IMG_GOKU_NORMAL,
-        imgFerido: IMG_GOKU_FERIDO,
+        imgNormal: imgPerfil("buu"),
+        imgFerido: imgPerfil("buu"),
         movimentos: movesPara("explosao_buu")
     }
 };

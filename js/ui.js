@@ -18,6 +18,7 @@ export function renderizarPersonagens(personagens) {
         card.className = 'card-personagem';
         
         card.innerHTML = `
+            <img class="perfil-card" src="${personagem.imgNormal}" alt="${personagem.nome}">
             <h3>${personagem.nome}</h3>
             <p><em>${personagem.passiva}</em></p>
             <button class="btn-escolher" data-id="${personagem.id}">Escolher</button>
