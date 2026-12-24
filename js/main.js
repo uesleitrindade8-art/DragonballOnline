@@ -60,6 +60,13 @@ let jaInicieiBatalha = false;
 let jaResolviTurno = false;
 let isModoBot = false;
 let isBotPassivo = false;
+let botDificuldade = 'normal'; // 'facil' | 'normal' | 'dificil'
+let historicoJogador = []; // ultimas jogadas do jogador (familias) p/ o bot dificil ler
+let ultimaJogadaBot = null;
+let modoArcade = false;
+let arcadeEtapa = 0;
+let arcadeOponentes = [];
+const ARCADE_DIFICULDADES = ['facil', 'facil', 'normal', 'normal', 'dificil'];
 
 // Controle de Hesitação e Tensão Máxima
 let hesitouVezesJogador = 0;
@@ -120,15 +127,29 @@ function gerarCodigoSala() {
 }
 
 // --- LISTENERS DOS BOTÕES INICIAIS ---
-document.getElementById('btn-lutar-bot').addEventListener('click', () => {
+function iniciarTreinoBot(dificuldade) {
     isModoBot = true;
+    modoArcade = false;
+    botDificuldade = dificuldade;
     isBotPassivo = document.getElementById('chk-bot-passivo').checked;
+    renderizarPersonagens(PERSONAGENS);
+    mostrarTela('tela-selecao');
+}
+document.getElementById('btn-bot-facil').addEventListener('click', () => iniciarTreinoBot('facil'));
+document.getElementById('btn-bot-normal').addEventListener('click', () => iniciarTreinoBot('normal'));
+document.getElementById('btn-bot-dificil').addEventListener('click', () => iniciarTreinoBot('dificil'));
+document.getElementById('btn-arcade').addEventListener('click', () => {
+    isModoBot = true;
+    modoArcade = true;
+    arcadeEtapa = 0;
+    isBotPassivo = false;
     renderizarPersonagens(PERSONAGENS);
     mostrarTela('tela-selecao');
 });
 
 document.getElementById('btn-criar-sala').addEventListener('click', async () => {
     isModoBot = false;
+    modoArcade = false;
     if (!meuUid) {
         document.getElementById('status-sala').innerText = "Conectando ao servidor... aguarde.";
         return;
@@ -279,10 +300,20 @@ document.getElementById('lista-personagens').addEventListener('click', async (ev
         meuPersonagem = PERSONAGENS[idPersonagem];
 
         if (isModoBot) {
-            const keys = Object.keys(PERSONAGENS);
-            const randomKey = keys[Math.floor(Math.random() * keys.length)];
-            oponentePersonagem = PERSONAGENS[randomKey];
-            iniciarBatalhaLocal();
+            if (modoArcade) {
+                const disp = Object.keys(PERSONAGENS).filter(k => k !== meuPersonagem.id);
+                arcadeOponentes = disp.sort(() => Math.random() - 0.5).slice(0, 5);
+                arcadeEtapa = 0;
+                oponentePersonagem = PERSONAGENS[arcadeOponentes[0]];
+                botDificuldade = ARCADE_DIFICULDADES[0];
+                iniciarBatalhaLocal();
+                adicionarLog(`🏆 MODO ARCADE — Luta 1/5 contra ${oponentePersonagem.nome} (${botDificuldade}). Vença as 5!`);
+            } else {
+                const keys = Object.keys(PERSONAGENS);
+                const randomKey = keys[Math.floor(Math.random() * keys.length)];
+                oponentePersonagem = PERSONAGENS[randomKey];
+                iniciarBatalhaLocal();
+            }
         } else {
             await db.collection('salas').doc(codigoSalaAtual).update({
                 [`personagens.${meuUid}`]: idPersonagem
@@ -352,6 +383,8 @@ function iniciarBatalhaLocal() {
     statTurnos = 0;
     statMaiorDano = 0;
     jaResolviTurno = false;
+    historicoJogador = [];
+    ultimaJogadaBot = null;
 
     document.getElementById('log-narracao').innerHTML = '<p>A luta vai começar!</p>';
 
@@ -481,6 +514,45 @@ function fimDeJogo() {
     `;
 
     mostrarTela('tela-fim-jogo');
+
+    if (modoArcade) {
+        const btnA = document.getElementById('btn-revanche');
+        if (venceu && arcadeEtapa < 4) {
+            titulo.innerText = `VITÓRIA! Luta ${arcadeEtapa + 1}/5 🏆`;
+            const prox = PERSONAGENS[arcadeOponentes[arcadeEtapa + 1]];
+            document.getElementById('resumo-arena').innerHTML += `
+                <div class="stat-linha"><span>Próximo oponente:</span> <span>${prox.nome} (${ARCADE_DIFICULDADES[arcadeEtapa + 1]})</span></div>
+                <div class="stat-linha"><span>Recuperação:</span> <span>+30 HP</span></div>`;
+            btnA.innerText = 'PRÓXIMA LUTA ▶';
+            btnA.onclick = () => {
+                arcadeEtapa++;
+                oponentePersonagem = PERSONAGENS[arcadeOponentes[arcadeEtapa]];
+                botDificuldade = ARCADE_DIFICULDADES[arcadeEtapa];
+                const hpGuardado = Math.min(100, estado.meuHP + 30);
+                iniciarBatalhaLocal();
+                estado.meuHP = hpGuardado;
+                atualizarStatusUI();
+                adicionarLog(`🏆 ARCADE — Luta ${arcadeEtapa + 1}/5 contra ${oponentePersonagem.nome} (${botDificuldade}). Você recuperou +30 HP.`);
+            };
+        } else {
+            titulo.innerText = venceu ? "🏆 CAMPEÃO DO ARCADE!" : `FIM DO ARCADE — Luta ${arcadeEtapa + 1}/5`;
+            titulo.style.color = venceu ? "#f1c40f" : "#e74c3c";
+            btnA.innerText = 'JOGAR ARCADE DE NOVO 🔁';
+            btnA.onclick = () => {
+                const disp = Object.keys(PERSONAGENS).filter(k => k !== meuPersonagem.id);
+                arcadeOponentes = disp.sort(() => Math.random() - 0.5).slice(0, 5);
+                arcadeEtapa = 0;
+                oponentePersonagem = PERSONAGENS[arcadeOponentes[0]];
+                botDificuldade = ARCADE_DIFICULDADES[0];
+                iniciarBatalhaLocal();
+                adicionarLog(`🏆 MODO ARCADE — Luta 1/5 contra ${oponentePersonagem.nome} (${botDificuldade}).`);
+            };
+        }
+        document.getElementById('btn-menu-inicial').onclick = () => { modoArcade = false; mostrarTela('tela-inicial'); };
+        document.getElementById('btn-ver-log').onclick = () => { document.getElementById('modal-log').style.display = 'flex'; };
+        document.getElementById('btn-fechar-log').onclick = () => { document.getElementById('modal-log').style.display = 'none'; };
+        return;
+    }
 
     document.getElementById('btn-revanche').onclick = async () => {
         if (isModoBot || !codigoSalaAtual) { iniciarBatalhaLocal(); return; }
@@ -646,7 +718,7 @@ function renderizarBotoes() {
 
     const permitidos = movimentosPorEstado[estado.meuEstado] || [];
     const permitidosExp = permitidos.includes("kamehameha")
-        ? [...permitidos, "galick_ho", "makankosappo", "death_beam", "super_kamehameha"] : permitidos;
+        ? [...permitidos, "galick_ho", "makankosappo", "death_beam", "super_kamehameha", "masenko", "burning_attack", "explosao_buu"] : permitidos;
     let movimentosDisponiveis = meuPersonagem.movimentos.filter(mov => permitidosExp.includes(mov.id));
 
     // Lógica do Super Kamehameha (Goku SSJ)
@@ -701,6 +773,70 @@ function escolherMovimento(mov) {
     }
 }
 
+// === BOT INTELIGENTE (v3) ===
+// Facil: aleatorio sem especiais planejados. Normal: heuristica com ruido.
+// Dificil: heuristica precisa + leitura da familia que o jogador mais usa.
+function escolherJogadaBot(movsValidos) {
+    const dif = botDificuldade;
+    const estadoBot = estado.oponenteEstado;
+    const kiBot = estado.oponenteKi;
+    const aleatorio = arr => arr[Math.floor(Math.random() * arr.length)];
+    const porId = id => movsValidos.find(m => m.id === id);
+
+    if (estadoBot === "FinalizarCombo") {
+        const m = (kiBot >= 25 && porId('finalizar_super')) || porId('finalizar_ki') || porId('finalizar_fisico');
+        if (m) return m;
+    }
+
+    if (dif === 'facil') {
+        const simples = movsValidos.filter(m => !IDS_ESPECIAL_PREPARO.includes(m.id) && m.id !== 'genki_dama');
+        return aleatorio(simples.length ? simples : movsValidos);
+    }
+
+    let contraFamilia = null;
+    if (dif === 'dificil' && historicoJogador.length >= 2) {
+        const vence = { 'Ki': 'Defesa', 'Fisico': 'Ki', 'Defesa': 'Fisico' };
+        const cont = {};
+        historicoJogador.slice(-4).forEach(m => { cont[m.familia] = (cont[m.familia] || 0) + 1; });
+        const fam = Object.entries(cont).sort((a, b) => b[1] - a[1])[0][0];
+        contraFamilia = vence[fam] || null;
+    }
+
+    let melhor = null, melhorScore = -Infinity;
+    for (const m of movsValidos) {
+        let s = Math.random() * (dif === 'dificil' ? 2 : 7);
+        if (ultimaJogadaBot && m.id === ultimaJogadaBot.id) s -= 14; // nao repetir: evita o nerf de 3x
+        if (m.dano > 0) s += m.dano * 0.55;
+        if (contraFamilia && m.familia === contraFamilia) s += 9;
+        if (meuPreparando) { // jogador vai disparar especial: dano rapido ou defesa
+            if (m.familia === 'Defesa') s += 8;
+            if (m.dano >= 12) s += 6;
+        }
+        if (estadoBot === 'Cambaleando' || estadoBot === 'CambaleandoDist') {
+            if (m.familia === 'Defesa') s += 7;
+            if (m.id === 'reversal') s += 8;
+        }
+        if (estado.oponenteHP <= 30 && m.familia === 'Defesa') s += 4;
+        if (m.efeito === 'Carregar') {
+            if (kiBot < 30 && (estadoBot === 'Distancia' || estadoBot === 'Neutro')) s += 10;
+            else if (kiBot >= 50) s -= 12;
+            else s -= 2;
+        }
+        if (IDS_ESPECIAL_PREPARO.includes(m.id)) {
+            if (kiBot >= m.ki && estado.meuHP <= 60) s += 16;
+            else if (kiBot >= m.ki && dif === 'dificil') s += 9;
+            else s -= 20;
+        }
+        if (m.id === 'genki_dama') s += (dif === 'dificil' && estado.meuHP > 50 && kiBot < 20) ? 7 : -14;
+        if (m.id === 'death_beam' || m.id === 'burning_attack' || m.id === 'explosao_buu') {
+            s += (estado.meuEstado === 'Cambaleando' || estado.meuEstado === 'CambaleandoDist') ? 10 : 3;
+        }
+        if (m.efeito === 'Esperar' || m.efeito === 'DeixarRecuperar') s -= 8;
+        if (s > melhorScore) { melhorScore = s; melhor = m; }
+    }
+    return melhor || aleatorio(movsValidos);
+}
+
 function resolverTurnoAtual(movA, custoKiA, movB_param, custoKiB_param) {
     let movB = movB_param;
     let custoKiB = custoKiB_param;
@@ -720,38 +856,34 @@ function resolverTurnoAtual(movA, custoKiA, movB_param, custoKiB_param) {
         } else if (oponenteGenkiTurno === 3) {
             movB = DISPARAR_GENKI;
         } else {
-            if (turnoAtual === 1 && estado.oponenteKi >= 50) {
-                movB = PREPARAR_KAME;
-                custoKiB = 50;
-                oponentePreparando = true;
-            } else {
-                const movsPorEstadoBot = MOVIMENTOS_POR_ESTADO;
-                const permitidosBot = movsPorEstadoBot[estado.oponenteEstado] || [];
-                const permitidosBotExp = permitidosBot.includes("kamehameha")
-                    ? [...permitidosBot, "galick_ho", "makankosappo", "death_beam", "super_kamehameha"] : permitidosBot;
-                const movsValidosBot = oponentePersonagem.movimentos.filter(m => {
-                    if (estado.oponenteKi < m.ki) return false;
-                    return permitidosBotExp.includes(m.id);
-                });
+            const movsPorEstadoBot = MOVIMENTOS_POR_ESTADO;
+            const permitidosBot = movsPorEstadoBot[estado.oponenteEstado] || [];
+            const permitidosBotExp = permitidosBot.includes("kamehameha")
+                ? [...permitidosBot, "galick_ho", "makankosappo", "death_beam", "super_kamehameha", "masenko", "burning_attack", "explosao_buu"] : permitidosBot;
+            const movsValidosBot = oponentePersonagem.movimentos.filter(m => {
+                if (estado.oponenteKi < m.ki) return false;
+                return permitidosBotExp.includes(m.id);
+            });
 
-                if (movsValidosBot.length === 0) {
-                    movB = PREPARAR_GENKI;
-                    custoKiB = 0;
+            if (movsValidosBot.length === 0) {
+                movB = PREPARAR_GENKI;
+                custoKiB = 0;
+            } else {
+                let movBot = escolherJogadaBot(movsValidosBot);
+                ultimaJogadaBot = movBot;
+                if (IDS_ESPECIAL_PREPARO.includes(movBot.id)) {
+                    oponenteEspecialPendente = { nome: movBot.nome, dano: movBot.dano, perfurante: !!movBot.perfurante };
+                    movB = PREPARAR_KAME; custoKiB = movBot.ki; oponentePreparando = true;
+                } else if (movBot.id === "genki_dama") {
+                    movB = PREPARAR_GENKI; custoKiB = 0; oponenteGenkiTurno = 1;
                 } else {
-                    let movBot = movsValidosBot[Math.floor(Math.random() * movsValidosBot.length)];
-                    if (IDS_ESPECIAL_PREPARO.includes(movBot.id)) {
-                        oponenteEspecialPendente = { nome: movBot.nome, dano: movBot.dano, perfurante: !!movBot.perfurante };
-                        movB = PREPARAR_KAME; custoKiB = movBot.ki; oponentePreparando = true;
-                    } else if (movBot.id === "genki_dama") {
-                        movB = PREPARAR_GENKI; custoKiB = 0; oponenteGenkiTurno = 1;
-                    } else {
-                        movB = movBot; custoKiB = movBot.ki;
-                    }
+                    movB = movBot; custoKiB = movBot.ki;
                 }
             }
         }
     }
 
+    if (isModoBot && movA) historicoJogador.push({ familia: movA.familia, id: movA.id });
     turnoAtual++;
     const resultado = resolverTurno(movA, movB, custoKiA, custoKiB, estado.meuEstado, estado.oponenteEstado);
 
@@ -782,10 +914,14 @@ function aplicarResultadoTurno(movA, movB, resultado) {
 
     if (meuTransformado) multDanoJogador += 0.30;
     if (meuPersonagem.id === "goku" && estado.meuHP < 30) multDanoJogador += 0.20;
+    if (meuPersonagem.id === "gohan" && estado.meuHP < 40) multDanoJogador += 0.15;
+    if (oponentePersonagem.id === "buu" && movA.familia === "Fisico") multDanoJogador *= 0.8;
     if (meuPersonagem.id === "vegeta") resultado.kiA = Math.floor(resultado.kiA * 2);
 
     if (oponenteTransformado) multDanoBot += 0.30;
     if (oponentePersonagem.id === "goku" && estado.oponenteHP < 30) multDanoBot += 0.20;
+    if (oponentePersonagem.id === "gohan" && estado.oponenteHP < 40) multDanoBot += 0.15;
+    if (meuPersonagem.id === "buu" && movB.familia === "Fisico") multDanoBot *= 0.8;
     if (oponentePersonagem.id === "vegeta") resultado.kiB = Math.floor(resultado.kiB * 2);
 
     // === LÓGICA DE TRANSFORMAÇÃO SSJ (Síncrona) ===
@@ -929,6 +1065,23 @@ function aplicarResultadoTurno(movA, movB, resultado) {
     }
 
     if (resultado.danoB > statMaiorDano) statMaiorDano = resultado.danoB;
+
+    if (meuPersonagem.id === "trunks" && movA.familia === "Fisico" && resultado.danoB > 0) {
+        resultado.danoB += 3;
+        adicionarLog("A lâmina de Trunks cortou fundo: +3 de dano!");
+    }
+    if (oponentePersonagem.id === "trunks" && movB.familia === "Fisico" && resultado.danoA > 0) {
+        resultado.danoA += 3;
+        adicionarLog("A lâmina de Trunks (Oponente) cortou fundo: +3 de dano!");
+    }
+    if (meuPersonagem.id === "cell" && resultado.danoA === 0 && estado.meuHP > 0) {
+        estado.meuHP = Math.min(100, estado.meuHP + 3);
+        adicionarLog("Cell se regenerou: +3 HP!");
+    }
+    if (oponentePersonagem.id === "cell" && resultado.danoB === 0 && estado.oponenteHP > 0) {
+        estado.oponenteHP = Math.min(100, estado.oponenteHP + 3);
+        adicionarLog("Cell (Oponente) se regenerou: +3 HP!");
+    }
 
     if (meuPersonagem.id === "piccolo" && resultado.danoB > 0 && resultado.danoA === 0) {
         estado.meuHP = Math.min(100, estado.meuHP + 3);

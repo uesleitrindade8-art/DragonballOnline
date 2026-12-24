@@ -7,7 +7,11 @@ const PALETAS = {
     goku:    { pele: "#f2c49b", cabelo: "#1b1b1b", roupa: "#f58220", roupa2: "#2456c8", faixa: "#2456c8", bota: "#2456c8", detalhe: null },
     vegeta:  { pele: "#f2c49b", cabelo: "#1b1b1b", roupa: "#2456c8", roupa2: "#f5f5f5", faixa: "#e8b93c", bota: "#f5f5f5", detalhe: "armadura" },
     piccolo: { pele: "#79c14f", cabelo: "#f5f5f5", roupa: "#6a3fb5", roupa2: "#6a3fb5", faixa: "#3f7fd1", bota: "#7a4a21", detalhe: "antenas" },
-    freeza:  { pele: "#e8e4f2", cabelo: "#7a4fa3", roupa: "#e8e4f2", roupa2: "#7a4fa3", faixa: "#7a4fa3", bota: "#7a4fa3", detalhe: "cauda" }
+    freeza:  { pele: "#e8e4f2", cabelo: "#7a4fa3", roupa: "#e8e4f2", roupa2: "#7a4fa3", faixa: "#7a4fa3", bota: "#7a4fa3", detalhe: "cauda" },
+    gohan:   { pele: "#f2c49b", cabelo: "#1b1b1b", roupa: "#6a3fb5", roupa2: "#6a3fb5", faixa: "#c0392b", bota: "#7a4a21", detalhe: null },
+    trunks:  { pele: "#f2c49b", cabelo: "#b9a7e6", roupa: "#2c3e70", roupa2: "#f5f5f5", faixa: "#c0392b", bota: "#5b2a86", detalhe: "espada" },
+    cell:    { pele: "#5b8c3e", cabelo: "#23202b", roupa: "#2f2438", roupa2: "#5b2a86", faixa: "#5b2a86", bota: "#23202b", detalhe: "asas" },
+    buu:     { pele: "#f2a0c4", cabelo: "#f2a0c4", roupa: "#5b2a86", roupa2: "#f5f5f5", faixa: "#e8b93c", bota: "#5b2a86", detalhe: "antena" }
 };
 
 function cabeloSVG(id, cor) {
@@ -15,6 +19,10 @@ function cabeloSVG(id, cor) {
     if (id === "vegeta") return `<polygon points="40,32 44,4 54,18 60,0 66,18 74,6 76,34 64,24 52,26 44,26" fill="${cor}"/>`;
     if (id === "piccolo") return `<path d="M36 30 Q60 6 84 30 L84 22 Q60 -2 36 22 Z" fill="#f5f5f5"/><circle cx="60" cy="14" r="5" fill="#e05575"/><path d="M48 22 q-4 -12 -8 -14 M72 22 q4 -12 8 -14" stroke="#79c14f" stroke-width="3" fill="none"/>`;
     if (id === "freeza") return `<ellipse cx="60" cy="24" rx="17" ry="13" fill="#7a4fa3" opacity="0.85"/>`;
+    if (id === "gohan") return `<polygon points="40,32 38,10 48,20 54,4 62,18 72,6 74,30 64,22 50,26 44,26" fill="${cor}"/>`;
+    if (id === "trunks") return `<path d="M40 34 Q42 12 60 12 Q78 12 80 34 L70 30 Q70 20 61 18 L61 30 L58 30 L58 18 Q50 20 50 30 Z" fill="${cor}"/>`;
+    if (id === "cell") return `<path d="M42 30 L34 4 L52 20 L60 2 L68 20 L86 4 L78 30 Q60 20 42 30 Z" fill="${cor}"/><ellipse cx="60" cy="30" rx="16" ry="7" fill="${cor}"/>`;
+    if (id === "buu") return `<path d="M60 24 Q66 6 82 8 Q70 14 66 26 Z" fill="${cor}"/>`;
     return "";
 }
 
@@ -25,6 +33,7 @@ export function spriteHTML(id, { transformado = false, ferido = false } = {}) {
     return `
 <svg class="sprite-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-label="${id}">
   ${p.detalhe === "cauda" ? '<path d="M84 108 q26 10 18 30 q-3 8 -10 6 q8 -16 -8 -24 Z" fill="#e8e4f2"/>' : ""}
+  ${p.detalhe === "asas" ? '<path d="M38 62 Q6 44 10 84 Q24 76 36 84 Z" fill="#23202b" opacity="0.9"/><path d="M82 62 Q114 44 110 84 Q96 76 84 84 Z" fill="#23202b" opacity="0.9"/>' : ""}
   <polygon points="46,96 38,138 52,138 58,104" fill="${p.roupa}"/>
   <polygon points="74,96 82,138 68,138 62,104" fill="${p.roupa}"/>
   <rect x="34" y="132" width="20" height="8" rx="3" fill="${p.bota}"/>
@@ -33,6 +42,9 @@ export function spriteHTML(id, { transformado = false, ferido = false } = {}) {
   <rect x="40" y="80" width="40" height="7" fill="${p.faixa}"/>
   ${p.detalhe === "armadura" ? '<path d="M40 58 h40 v16 q-20 10 -40 0 Z" fill="#f5f5f5" stroke="#e8b93c" stroke-width="2"/>' : ""}
   ${id === "piccolo" ? '<rect x="40" y="58" width="40" height="10" fill="#e88ca0" opacity="0.8"/>' : ""}
+  ${id === "trunks" ? '<path d="M42 60 L78 96 L72 102 L38 66 Z" fill="#8a5a2b"/><rect x="76" y="50" width="6" height="14" rx="2" transform="rotate(24 79 57)" fill="#c0c0c0"/>' : ""}
+  ${id === "cell" ? '<rect x="52" y="58" width="16" height="42" fill="#5b2a86" opacity="0.85"/>' : ""}
+  ${id === "buu" ? '<rect x="40" y="58" width="40" height="12" fill="#2b2b2b"/>' : ""}
   <polygon points="40,64 22,84 30,90 44,76" fill="${p.pele}"/>
   <polygon points="80,64 98,84 90,90 76,76" fill="${p.pele}"/>
   <circle cx="26" cy="88" r="6" fill="${p.pele}"/>

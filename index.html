@@ -11,15 +11,21 @@
         <!-- Tela Inicial -->
         <section id="tela-inicial" class="tela ativa">
             <h1>ARENA TENKAICHI</h1>
-            <p style="color:#888; margin-top:4px;">Versão 2.0</p>
+            <p style="color:#888; margin-top:4px;">Versão 3.0</p>
             
             <div id="menu-botoes" class="menu-botoes">
                 <button id="btn-criar-sala">Criar Sala</button>
                 <input type="text" id="input-codigo-sala" placeholder="Código da Sala" maxlength="9">
                 <button id="btn-entrar-sala">Entrar na Sala</button>
-                <button id="btn-lutar-bot" style="background: #7f8c8d; color: white; margin-top: 10px;">Lutar contra Bot (Teste)</button>
+                <button id="btn-arcade" style="background: #8e44ad; color: white; margin-top: 14px;">🏆 Modo Arcade (5 lutas)</button>
+                <div style="margin-top: 14px; color: #aaa; font-size: 0.95rem;">Lutar contra o Bot:</div>
+                <div style="display: flex; gap: 8px; justify-content: center;">
+                    <button id="btn-bot-facil" style="background: #27ae60; color: white; font-size: 1rem; padding: 10px 14px;">Fácil</button>
+                    <button id="btn-bot-normal" style="background: #7f8c8d; color: white; font-size: 1rem; padding: 10px 14px;">Normal</button>
+                    <button id="btn-bot-dificil" style="background: #c0392b; color: white; font-size: 1rem; padding: 10px 14px;">Difícil</button>
+                </div>
                 <label style="margin-top: 10px; color: #aaa; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; justify-content: center;">
-                    <input type="checkbox" id="chk-bot-passivo" style="width: auto; padding: 0;"> Bot Passivo (Só Carrega Ki)
+                    <input type="checkbox" id="chk-bot-passivo" style="width: auto; padding: 0;"> Bot Passivo (Só Carrega Ki) — treino
                 </label>
                 <button id="btn-como-jogar" style="background: transparent; border: 1px solid #3498db; color: #3498db; margin-top: 15px; font-size: 1rem; padding: 10px 20px;">📖 Como Jogar</button>
             </div>
@@ -58,6 +64,29 @@
                     <div style="background: #222; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #9b59b6;">
                         <h3 style="color: #9b59b6;">5. Especiais e Ki</h3>
                         <p>Kamehameha custa 50 Ki e demora 2 turnos. Genki Dama custa 0 Ki mas te deixa vulnerável por 3 turnos!</p>
+                    </div>
+                    <div style="background: #222; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #1abc9c;">
+                        <h3 style="color: #1abc9c;">6. Estados da Luta</h3>
+                        <p>O estado muda os golpes disponíveis: <strong>Neutro</strong> (corpo a corpo), <strong>Ofensiva</strong> (pressionando), <strong>Cambaleando</strong> (apanhou e está aberto), <strong>Distância</strong>, <strong>Perseguição/Voando</strong> (alguém foi lançado), <strong>Aéreo</strong> (voando) e <strong>Atordoado</strong>. Lançar o oponente pra longe e perseguir é meio caminho pra um combo.</p>
+                    </div>
+                    <div style="background: #222; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #e67e22;">
+                        <h3 style="color: #e67e22;">7. Golpe-Assinatura de Cada Guerreiro</h3>
+                        <ul>
+                            <li><strong>Goku:</strong> Kamehameha / Super Kamehameha (SSJ)</li>
+                            <li><strong>Vegeta:</strong> Galick Ho</li>
+                            <li><strong>Piccolo:</strong> Makankosappo (perfura defesa!)</li>
+                            <li><strong>Freeza:</strong> Death Beam (instantâneo)</li>
+                            <li><strong>Gohan:</strong> Masenko</li>
+                            <li><strong>Trunks:</strong> Burning Attack (instantâneo)</li>
+                            <li><strong>Cell:</strong> Kamehameha</li>
+                            <li><strong>Majin Buu:</strong> Explosão de Fúria (instantâneo)</li>
+                        </ul>
+                    </div>
+                    <div style="background: #222; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #f39c12;">
+                        <h3 style="color: #f39c12;">8. Clash, Transformação e Arcade</h3>
+                        <p><strong>Clash de feixes:</strong> se os dois dispararem especiais juntos, vence quem investir mais Ki no leilão.</p>
+                        <p><strong>Super Saiyajin:</strong> com o Ki cheio (100) e HP abaixo de 50%, surge o botão TRANSFORMAR: +30% de dano.</p>
+                        <p><strong>Modo Arcade:</strong> 5 lutas seguidas contra bots cada vez mais fortes; entre as lutas você recupera só 30 de HP. Vença as 5 para ser o campeão.</p>
                     </div>
                 </div>
             </div>
